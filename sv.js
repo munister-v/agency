@@ -1,56 +1,216 @@
 /* Visit counter for Munister sites (server: munister-pulse on the VPS).
-   No cookies and nothing kept in the browser: the server tells visitors apart by a hash
-   that changes every day. Sends one view per page, the sections seen, clicks on marked
-   buttons and outbound links, and on leaving how long the page was in front and how far
-   it was scrolled.
+   By default no cookies: the server tells visitors apart by a hash that changes every day.
+   Sends one view per page, the sections seen, clicks on marked buttons and outbound links,
+   and on leaving how long the page was in front and how far it was scrolled.
+
+   Cookies are on by default, with no banner:
+     sv_a  (13 months)  a random visitor id, the number of visits, and the first touch (referrer, utm, page)
+     sv_c  (1 year)     only written when the visitor uses the panel: "1" on, "0" off
+   Every view then carries the id, so a return visit and the first link or ad are known.
+   Off ("0" from the panel, or the browser's Global Privacy Control signal) means no cookie and an anonymous page;
+   turning it off deletes sv_a. The footer button [data-ck-open] opens the panel (#ck, written by the page).
+
    <script src="/sv.js" data-site="agency" data-endpoint="https://api.munister.com/sv" defer></script>
-   Other scripts can add an event: window.sv("lead", {platform: "ios"}). */
+   Campaign links made in the dashboard carry ?c=<code>: the code is kept for the whole visit (and in the
+   cookie as part of the first touch), so every page and every brief is counted for that link.
+   Other scripts can add an event: window.sv("lead", {platform: "ios"}),
+   or, like Meta's fbq("track", "Lead"): window.sv.track("price_viewed", 300).
+   The server keeps these kinds: view, sec, click, out, form, lead, leave, consent, track, err. */
 (function () {
   "use strict";
-  var me = document.currentScript;
-  if (!me || !me.dataset.endpoint || window.sv) return;
-  var EP = me.dataset.endpoint.replace(/\/$/, "") + "/e";
-  var SITE = me.dataset.site || location.hostname;
+  // older browsers: the few things the code below leans on
+  if (window.Element && !Element.prototype.closest) {
+    Element.prototype.closest = function (sel) {
+      var el = this, m = el.matches || el.msMatchesSelector || el.webkitMatchesSelector;
+      while (el && el.nodeType === 1) { if (m.call(el, sel)) return el; el = el.parentElement || el.parentNode; }
+      return null;
+    };
+  }
+  if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
+  var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+
+  var me = document.currentScript || document.querySelector("script[data-endpoint][src*='sv.js']");
+  if (!me || !me.getAttribute("data-endpoint") || window.sv) return;
+  var EP = me.getAttribute("data-endpoint").replace(/\/$/, "") + "/e";
+  var SITE = me.getAttribute("data-site") || location.hostname;
   var pid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-  var active = 0, since = document.hidden ? 0 : Date.now(), depth = 0, seen = {}, n = 0;
+  var active = 0, since = document.hidden ? 0 : Date.now(), depth = 0, seen = {}, n = 0, lastAct = Date.now();
 
   function send(type, data) {
     if (++n > 200) return; // a runaway page must not flood the server
     var body = JSON.stringify({ s: SITE, pid: pid, t: type, p: location.pathname, d: data || null });
+    // sendBeacon survives the page closing; then fetch; then a plain XMLHttpRequest for old browsers
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) return; } catch (e) {}
-    try { fetch(EP, { method: "POST", body: body, keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain" } }).catch(function () {}); } catch (e) {}
+    try {
+      if (window.fetch) { fetch(EP, { method: "POST", body: body, keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain" } }).catch(function () {}); return; }
+    } catch (e) {}
+    try { var x = new XMLHttpRequest(); x.open("POST", EP, true); x.setRequestHeader("Content-Type", "text/plain"); x.send(body); } catch (e) {}
   }
   send.pid = pid;
+  // the site's own events, in one line: sv.track("price_viewed", 300). Names are letters, digits and _ : . -
+  send.track = function (name, value) { if (name) send("track", { n: String(name).slice(0, 30), v: value === undefined ? "" : String(value).slice(0, 30) }); };
+  send.campaign = function () { return cmp; };
   window.sv = send;
 
+  // cookies: the answer and the visitor record, only after "Allow"
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
+  }
+  function setCookie(name, value, days) {
+    document.cookie = name + "=" + encodeURIComponent(value) + "; Max-Age=" + Math.round(days * 86400) + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  }
+  function delCookie(name) { document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
+  var gpc = !!navigator.globalPrivacyControl;
+  var choice = getCookie("sv_c"); // "1" on, "0" off, "" never touched the panel: on
+  if (choice === "") choice = gpc ? "0" : "1"; // the browser already said no: set nothing
+
   // the view: where from, which language and screen
-  var q = new URLSearchParams(location.search), utm = {};
+  var q = {
+    get: function (k) {
+      var m = location.search.match(new RegExp("[?&]" + k + "=([^&#]*)"));
+      if (!m) return "";
+      try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { return m[1]; }
+    }
+  }, utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid", "ref"].forEach(function (k) {
     var v = q.get(k); if (v) utm[k] = v.slice(0, 100);
   });
+  // a campaign link (?c=abc123): remembered for this visit, so the next pages and the brief belong to it too
+  var cmp = (q.get("c") || "").toLowerCase();
+  if (!/^[a-z0-9]{3,16}$/.test(cmp)) cmp = "";
+  try { if (cmp) sessionStorage.setItem("sv_cmp", cmp); else cmp = sessionStorage.getItem("sv_cmp") || ""; } catch (e) {}
   var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
   // the English page may have just sent us here by the browser's language: keep the visitor's own referrer
   var ref = document.referrer;
   try { var kept = sessionStorage.getItem("svref"); if (kept !== null) { ref = kept; sessionStorage.removeItem("svref"); } } catch (e) {}
-  send("view", {
-    ref: ref.slice(0, 300), lang: document.documentElement.lang, bl: (navigator.language || "").slice(0, 20),
-    tz: tz, w: innerWidth, h: innerHeight, dpr: Math.round((devicePixelRatio || 1) * 10) / 10,
-    utm: utm, wd: navigator.webdriver ? 1 : 0, touch: "ontouchstart" in window ? 1 : 0
+
+  // the visitor record: made on the first "Allow", counted once per browsing session
+  function newId() {
+    var b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  }
+  function visitor() {
+    var a = null, now = Date.now();
+    try { a = JSON.parse(getCookie("sv_a")); } catch (e) {}
+    if (!a || !/^[a-f0-9]{32}$/.test(a.i || "")) {
+      var own = false; try { own = !!ref && new URL(ref).host === location.host; } catch (e) {}
+      a = { i: newId(), n: 0, f: { r: own ? "" : ref.slice(0, 200), u: utm, p: location.pathname.slice(0, 100), c: cmp } };
+    }
+    var fresh;
+    try { fresh = !sessionStorage.getItem("sv_s"); sessionStorage.setItem("sv_s", "1"); } catch (e) { fresh = !a.l || now - a.l > 30 * 60e3; }
+    if (fresh || !a.n) a.n++;
+    a.l = now;
+    setCookie("sv_a", JSON.stringify(a), 395);
+    return { ck: 1, cid: a.i, vn: a.n, ft: { ref: a.f.r || "", utm: a.f.u || {}, p: a.f.p || "", c: a.f.c || "" } };
+  }
+
+  // what this browser cannot do, so the dashboard shows how many visitors are on old phones and computers
+  var fx = [];
+  try { if (!(window.CSS && CSS.supports && CSS.supports("width", "1cqw"))) fx.push("cq"); } catch (e) { fx.push("cq"); }
+  try { if (!(window.CSS && CSS.supports && CSS.supports("width", "clamp(1px,2px,3px)"))) fx.push("clamp"); } catch (e) { fx.push("clamp"); }
+  try {
+    var g = document.createElement("div"); g.style.cssText = "display:flex;flex-direction:column;gap:3px;position:absolute;left:-99px";
+    g.innerHTML = "<i style='height:1px'></i><i style='height:1px'></i>"; document.body.appendChild(g);
+    if (g.offsetHeight !== 5) fx.push("gap"); document.body.removeChild(g);
+  } catch (e) {}
+  if (!window.IntersectionObserver) fx.push("io");
+  if (!navigator.sendBeacon) fx.push("beacon");
+  if (!window.Promise || !window.Symbol) fx.push("es5");
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var net = conn ? (conn.saveData ? "save-" : "") + (conn.effectiveType || "") : "";
+  document.documentElement.className += (fx.indexOf("cq") > -1 ? " nocq" : "") + (fx.length ? " legacy" : "");
+
+  // Core Web Vitals, collected quietly and sent with "leave" (browsers without the observers send nothing)
+  var lcp = 0, cls = 0, inp = 0;
+  function watchPerf(type, fn, extra) {
+    try { var o = { type: type, buffered: true }; for (var k in extra) o[k] = extra[k]; new PerformanceObserver(function (l) { fn(l.getEntries()); }).observe(o); } catch (e) {}
+  }
+  watchPerf("largest-contentful-paint", function (es) { var x = es[es.length - 1]; if (x) lcp = Math.round(x.startTime); });
+  watchPerf("layout-shift", function (es) { es.forEach(function (x) { if (!x.hadRecentInput) cls += x.value; }); });
+  watchPerf("event", function (es) { es.forEach(function (x) { if (x.duration > inp) inp = x.duration; }); }, { durationThreshold: 40 });
+  // the phone got the PNG pictures: the browser has no WebP
+  addEventListener("load", function () {
+    var im = document.querySelector("picture img");
+    if (im && /\.png/.test(im.currentSrc || im.src)) send("track", { n: "fx:png" });
   });
 
-  // sections that came into view, once each
+  var view = {
+    ref: ref.slice(0, 300), lang: document.documentElement.lang, bl: (navigator.language || "").slice(0, 20),
+    tz: tz, w: innerWidth, h: innerHeight, sw: screen.width || 0, sh: screen.height || 0, dpr: Math.round((devicePixelRatio || 1) * 10) / 10,
+    utm: utm, c: cmp, wd: navigator.webdriver ? 1 : 0, touch: "ontouchstart" in window || navigator.maxTouchPoints > 0 ? 1 : 0,
+    dark: window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
+    fx: fx.join(","), net: net, mem: navigator.deviceMemory || 0, cpu: navigator.hardwareConcurrency || 0
+  };
+  if (choice === "1") { var who = visitor(); for (var k in who) view[k] = who[k]; }
+  send("view", view);
+
+  // the panel behind the footer link: cookies are on until the visitor turns them off
+  var box = document.getElementById("ck");
+  if (box) {
+    var more = box.querySelector(".ck-more"), detail = box.querySelector(".ck-d"), opener = document.querySelector("[data-ck-open]");
+    var open = function () {
+      var on = choice === "1"; // show only the button that changes the current state
+      box.querySelector("[data-ck=yes]").hidden = on; box.querySelector("[data-ck=no]").hidden = !on;
+      box.hidden = false; box.querySelector("[data-ck=" + (on ? "no" : "yes") + "]").focus();
+    };
+    var close = function () { box.hidden = true; if (opener) opener.focus(); };
+    var answer = function (yes) {
+      choice = yes ? "1" : "0";
+      if (yes) {
+        setCookie("sv_c", "1", 365);
+        var w = visitor();
+        send("consent", { v: "yes", cid: w.cid, vn: w.vn, ft: w.ft });
+      } else {
+        setCookie("sv_c", "0", 365);
+        delCookie("sv_a");
+        try { sessionStorage.removeItem("sv_s"); } catch (e) {}
+        send("consent", { v: "no" });
+      }
+      close();
+    };
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-ck]");
+      if (b) answer(b.getAttribute("data-ck") === "yes");
+    });
+    if (more && detail) more.addEventListener("click", function () {
+      var on = detail.hidden; detail.hidden = !on; more.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+    if (opener) opener.addEventListener("click", function () { box.hidden ? open() : close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
+    document.addEventListener("click", function (e) { if (!box.hidden && !box.contains(e.target) && !(opener && opener.contains(e.target))) box.hidden = true; });
+  }
+
+  // sections that came into view, once each. A section counts when it crosses the middle band of the
+  // screen, so a section taller than the phone (the apps grid, the payments) is still seen.
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var id = e.target.getAttribute("data-sec");
         if (e.isIntersecting && !seen[id]) { seen[id] = 1; send("sec", { id: id }); io.unobserve(e.target); }
       });
-    }, { threshold: 0.35 });
-    document.addEventListener("DOMContentLoaded", function () {
-      document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); });
-    });
-    if (document.readyState !== "loading") document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); });
+    }, { rootMargin: "-40% 0px -40% 0px", threshold: 0 });
+    var watch = function () { document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); }); };
+    if (document.readyState !== "loading") watch(); else document.addEventListener("DOMContentLoaded", watch);
+  } else {
+    // no IntersectionObserver: look on scroll, twice a second at most
+    var last = 0;
+    var look = function () {
+      var els = document.querySelectorAll("[data-sec]"), mid = innerHeight / 2;
+      for (var i = 0; i < els.length; i++) {
+        var id = els[i].getAttribute("data-sec"), r = els[i].getBoundingClientRect();
+        if (!seen[id] && r.top <= mid && r.bottom >= mid) { seen[id] = 1; send("sec", { id: id }); }
+      }
+    };
+    addEventListener("scroll", function () { var t = Date.now(); if (t - last > 500) { last = t; look(); } }, { passive: true });
+    setTimeout(look, 600);
   }
+
+  // the address is copied instead of clicked: still a lead worth knowing about
+  document.addEventListener("copy", function () {
+    try { if (/@/.test(String(getSelection()))) send("click", { id: "mail:copy" }); } catch (e) {}
+  });
 
   // clicks on marked buttons, mail links and links to other sites
   document.addEventListener("click", function (ev) {
@@ -65,23 +225,53 @@
     } catch (e) {}
   }, true);
 
+  // rage taps: three taps or clicks in one spot within a second and a half, on something that did nothing.
+  // Usually a button that looks alive and is not, or a page that is too slow; sent once per page.
+  var taps = [], raged = false;
+  document.addEventListener(window.PointerEvent ? "pointerdown" : "click", function (e) {
+    var t = Date.now(); taps.push({ t: t, x: e.clientX, y: e.clientY });
+    taps = taps.filter(function (p) { return t - p.t < 1500 && Math.abs(p.x - e.clientX) < 40 && Math.abs(p.y - e.clientY) < 40; });
+    if (taps.length >= 3 && !raged) {
+      raged = true;
+      var el = e.target && e.target.closest ? e.target.closest("a,button,[data-sv],input,label,summary") : null;
+      send("click", { id: "rage:" + (el ? (el.getAttribute("data-sv") || el.tagName.toLowerCase()) : "page").slice(0, 40) });
+    }
+  }, true);
+
+  // script errors: a short message, a few per page (the server keeps three)
+  addEventListener("error", function (e) { send("err", { m: ((e && e.message) || "error") + (e && e.filename ? " @" + String(e.filename).split("/").pop() + ":" + e.lineno : "") }); });
+  addEventListener("unhandledrejection", function (e) { send("err", { m: "promise: " + String((e && e.reason && e.reason.message) || (e && e.reason) || "").slice(0, 80) }); });
+
   // how far down the page
   function measure() {
     var h = document.documentElement.scrollHeight - innerHeight;
-    var d = h > 0 ? Math.round(Math.min(1, scrollY / h) * 100) : 100;
+    var d = h > 0 ? Math.round(Math.min(1, (window.pageYOffset || document.documentElement.scrollTop || 0) / h) * 100) : 100;
     if (d > depth) depth = d;
   }
   var tick = 0;
-  addEventListener("scroll", function () { if (!tick) { tick = 1; requestAnimationFrame(function () { tick = 0; measure(); }); } }, { passive: true });
+  addEventListener("scroll", function () { if (!tick) { tick = 1; raf(function () { tick = 0; measure(); }); } }, { passive: true });
 
   // time in front; sent every time the page goes to the background (the server keeps the largest)
+  // time counts while the page is in front and the visitor is doing something: 30 seconds after the last touch,
+  // scroll, key or move it stops, so a tab left open on a desk does not count as an hour of reading
+  ["pointerdown", "keydown", "touchstart", "mousemove", "wheel"].forEach(function (t) {
+    addEventListener(t, function () { lastAct = Date.now(); }, { passive: true, capture: true });
+  });
+  addEventListener("scroll", function () { lastAct = Date.now(); }, { passive: true });
+  function loadTime() {
+    try {
+      var nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.loadEventEnd > 0) return Math.round(nav.loadEventEnd);
+    } catch (e) {}
+    return 0;
+  }
   function leave() {
-    if (since) { active += Date.now() - since; since = 0; }
+    if (since) { active += Math.max(0, Math.min(Date.now(), Math.max(lastAct, since) + 30000) - since); since = 0; }
     measure();
-    send("leave", { ms: active, sc: depth });
+    send("leave", { ms: active, sc: depth, lt: loadTime(), lcp: lcp, cls: Math.round(cls * 1000), inp: Math.round(inp) });
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) leave(); else since = Date.now();
+    if (document.hidden) leave(); else { since = Date.now(); lastAct = since; }
   });
   addEventListener("pagehide", function () { if (since) leave(); });
 })();

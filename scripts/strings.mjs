@@ -1,28 +1,32 @@
-// Every word on agency.munister.com, in seven languages. English is the source.
-// Edit here, then run: node scripts/build.mjs
+// Every word on agency.munister.com, in fourteen languages. English is the source.
+// Edit here (and in strings-more.mjs: the newer languages and the payments and services text),
+// then run: node scripts/build.mjs
+import { NEW_LANGS, EXTRA } from "./strings-more.mjs";
 const NB = "\u202f"; // narrow no-break space (French punctuation)
 
-export const LANGS = ["en", "uk", "de", "pl", "es", "it", "fr"];
+export const LANGS = ["en", "de", "pl", "es", "it", "fr", "sr", "cs", "ro", "bg", "pt", "nl", "tr"];
 
 export const NAMES = {
-  en: "English", uk: "Українська", de: "Deutsch", pl: "Polski", es: "Español", it: "Italiano", fr: "Français",
+  en: "English", de: "Deutsch", pl: "Polski", es: "Español", it: "Italiano", fr: "Français",
+  sr: "Srpski", cs: "Čeština", ro: "Română", bg: "Български", pt: "Português", nl: "Nederlands", tr: "Türkçe",
 };
 
 export const LOCALE = {
-  en: "en_US", uk: "uk_UA", de: "de_DE", pl: "pl_PL", es: "es_ES", it: "it_IT", fr: "fr_FR",
+  en: "en_US", de: "de_DE", pl: "pl_PL", es: "es_ES", it: "it_IT", fr: "fr_FR",
+  sr: "sr_RS", cs: "cs_CZ", ro: "ro_RO", bg: "bg_BG", pt: "pt_PT", nl: "nl_NL", tr: "tr_TR",
 };
 
 // App Store pages, the same in every language
 export const APPS = [
+  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012" },
+  { id: "epris", name: "EPRIS Journal", url: "https://apps.apple.com/app/id6815797964" },
   { id: "mist", name: "MIST Diamond", url: "https://apps.apple.com/app/id6824655733" },
   { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833" },
-  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012" },
   { id: "cassiopeia", name: "Cassiopeia", url: "https://apps.apple.com/app/id6837358630" },
   { id: "teleepris", name: "teleepris", url: "https://apps.apple.com/app/id6835187288" },
-  { id: "epris", name: "EPRIS Journal", url: "https://apps.apple.com/app/id6815797964" },
 ];
 
-export const T = {
+const BASE = {
   en: {
     title: "Munister Agency · iOS and Android apps for business, from €300",
     desc: "iOS and Android apps for cafés, shops, clinics, schools and studios, built and published in the App Store and Google Play. From €300, price fixed up front.",
@@ -31,7 +35,6 @@ export const T = {
     coverLede: "For cafés, shops, clinics, schools and studios.",
     by: "One team, from the first call to the App Store.",
     getPrice: "Get a price", ourApps: "Our apps",
-    coverCap: "MIST Diamond, TeachEd and Cassiopeia",
     priceKick: "The price", priceH2: "€300 buys a whole app.",
     priceLede: "Your brand and content, published under your name.",
     facts: [
@@ -73,56 +76,6 @@ export const T = {
     orWrite: "Or write to",
   },
 
-  uk: {
-    title: "Munister Agency · Застосунки для iOS та Android для бізнесу, від 300 €",
-    desc: "Застосунки для iOS та Android для кав’ярень, магазинів, клінік, шкіл і студій: розробка й публікація в App Store і Google Play. Від 300 €, ціну фіксуємо наперед.",
-    skip: "До змісту", langLabel: "Мова",
-    h1: "Застосунки для iOS та Android. Від 300 €.",
-    coverLede: "Для кав’ярень, магазинів, клінік, шкіл і студій.",
-    by: "Одна команда від першої розмови до App Store.",
-    getPrice: "Дізнатися ціну", ourApps: "Наші застосунки",
-    coverCap: "MIST Diamond, TeachEd і Cassiopeia",
-    priceKick: "Ціна", priceH2: "300 € за цілий застосунок.",
-    priceLede: "Ваш бренд і зміст, опубліковані під вашим ім’ям.",
-    facts: [
-      ["У ціні", "Робочий застосунок з вашим логотипом і кольорами, до п’яти екранів."],
-      ["На вибір", "Каталог або меню, запис, контакти й мапа, новини, картка лояльності."],
-      ["Магазини", "Публікуємо в App Store або Google Play. Збір магазину сплачується Apple (99 $ на рік) або Google (25 $ один раз)."],
-      ["Терміни", "Від одного до двох тижнів до першої версії."],
-      ["Більше", "Обидві платформи, акаунти, оплата, адмінка чи зв’язок із CRM: оцінюємо до початку."],
-      ["Також", "Сайти, автоматизація та функції ШІ."],
-    ],
-    priceNote: "Ціну фіксуємо до початку роботи.",
-    from: "від", num: "300 €", priceCap: "iOS або Android",
-    workKick: "Наші застосунки", workH2: "Уже в App Store.",
-    workLede: "Шість наших: від ювелірного дому до міста.",
-    apps: {
-      mist: ["Прикраси", "Колекції, консультації та клуб для клієнтів."],
-      teached: ["Освіта", "Уроки, дошки й домашні завдання для мовної школи."],
-      irpin: ["Місто", "Транспорт, укриття, послуги й мапа міста."],
-      cassiopeia: ["Культура", "Виставки світу на одній мапі."],
-      teleepris: ["Месенджер", "Зашифровані чати й дзвінки."],
-      epris: ["Медіа", "Журнал про мистецтво, який можна читати офлайн."],
-    },
-    store: "App Store",
-    howKick: "Як це відбувається", howH2: "Три кроки.",
-    steps: [
-      ["Ви пишете", "Кілька рядків про бізнес і про те, що має вміти застосунок."],
-      ["Ми рахуємо", "Обсяг, ціна й терміни протягом робочого дня."],
-      ["Ви отримуєте застосунок", "Тестові збірки на вашому телефоні, потім магазини."],
-    ],
-    teamKick: "Команда", roleV: "Продукт і розробка", roleE: "ML і дані",
-    briefH2: "Розкажіть про ваш застосунок.",
-    briefNote: "Кожне повідомлення читаємо самі.",
-    platform: "Платформа", both: "Обидві",
-    what: "Що він має робити?", whatPh: "Меню кав’ярні із замовленням на виніс",
-    contact: "Email або телефон",
-    send: "Надіслати", sending: "Надсилаємо…",
-    ok: "Надіслано. Відповімо протягом робочого дня.",
-    err: "Не вдалося надіслати. Напишіть на munister@outlook.com",
-    orWrite: "Або пишіть на",
-  },
-
   de: {
     title: "Munister Agency · Apps für iOS und Android für Unternehmen, ab 300 €",
     desc: "Apps für iOS und Android für Cafés, Läden, Praxen, Schulen und Studios, entwickelt und im App Store und bei Google Play veröffentlicht. Ab 300 €, Festpreis vorab.",
@@ -131,7 +84,6 @@ export const T = {
     coverLede: "Für Cafés, Läden, Praxen, Schulen und Studios.",
     by: "Ein Team vom ersten Gespräch bis zum App Store.",
     getPrice: "Preis anfragen", ourApps: "Unsere Apps",
-    coverCap: "MIST Diamond, TeachEd und Cassiopeia",
     priceKick: "Der Preis", priceH2: "Für 300 € eine ganze App.",
     priceLede: "Ihre Marke und Inhalte, unter Ihrem Namen veröffentlicht.",
     facts: [
@@ -181,7 +133,6 @@ export const T = {
     coverLede: "Dla kawiarni, sklepów, klinik, szkół i studiów.",
     by: "Jeden zespół od pierwszej rozmowy do App Store.",
     getPrice: "Poznaj cenę", ourApps: "Nasze aplikacje",
-    coverCap: "MIST Diamond, TeachEd i Cassiopeia",
     priceKick: "Cena", priceH2: "Za 300 € cała aplikacja.",
     priceLede: "Twoja marka i treści, opublikowane pod Twoją nazwą.",
     facts: [
@@ -231,7 +182,6 @@ export const T = {
     coverLede: "Para cafeterías, tiendas, clínicas, escuelas y estudios.",
     by: "Un solo equipo, de la primera llamada al App Store.",
     getPrice: "Pedir precio", ourApps: "Nuestras apps",
-    coverCap: "MIST Diamond, TeachEd y Cassiopeia",
     priceKick: "El precio", priceH2: "Con 300 €, una app completa.",
     priceLede: "Tu marca y tu contenido, publicados a tu nombre.",
     facts: [
@@ -281,7 +231,6 @@ export const T = {
     coverLede: "Per bar, negozi, studi medici, scuole e atelier.",
     by: "Un solo team, dalla prima chiamata all’App Store.",
     getPrice: "Chiedi il prezzo", ourApps: "Le nostre app",
-    coverCap: "MIST Diamond, TeachEd e Cassiopeia",
     priceKick: "Il prezzo", priceH2: "Con 300 €, un’app completa.",
     priceLede: "Il tuo marchio e i tuoi contenuti, pubblicati a tuo nome.",
     facts: [
@@ -331,7 +280,6 @@ export const T = {
     coverLede: "Pour cafés, boutiques, cabinets, écoles et studios.",
     by: "Une seule équipe, du premier appel à l’App Store.",
     getPrice: "Demander un prix", ourApps: "Nos applications",
-    coverCap: "MIST Diamond, TeachEd et Cassiopeia",
     priceKick: "Le prix", priceH2: "Pour 300 €, une application complète.",
     priceLede: "Votre marque et vos contenus, publiés à votre nom.",
     facts: [
@@ -373,3 +321,7 @@ export const T = {
     orWrite: "Ou écrivez à",
   },
 };
+
+// every language gets the payments and services text; the newer languages bring the rest of their page
+export const T = {};
+for (const l of LANGS) T[l] = { ...(BASE[l] || NEW_LANGS[l]), ...EXTRA[l] };
