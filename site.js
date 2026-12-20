@@ -1,6 +1,8 @@
 /* Munister Agency: the language menu and the brief form. */
 (function () {
   "use strict";
+  // older browsers: the few things the code below leans on
+  if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
   var track = function (t, d) { if (window.sv) window.sv(t, d); };
 
   // Language menu: Escape, a click outside and the phone's Back button close it;
@@ -25,10 +27,31 @@
     });
   });
 
+  // Browsers without container-query units (iOS before 16, Chrome before 105): the phone fan reads the size of its
+  // box from here instead, as --cw / --ch in pixels
+  var cqOk = false;
+  try { cqOk = !!(window.CSS && CSS.supports && CSS.supports("width", "1cqw")); } catch (e) {}
+  if (!cqOk) {
+    var boxes = document.querySelectorAll(".screens");
+    var measureBoxes = function () {
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i], cs = getComputedStyle(b);
+        var w = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        var h = b.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+        if (w > 0 && h > 0) { b.style.setProperty("--cw", w + "px"); b.style.setProperty("--ch", h + "px"); }
+      }
+    };
+    measureBoxes();
+    addEventListener("resize", measureBoxes);
+    addEventListener("orientationchange", function () { setTimeout(measureBoxes, 250); });
+    addEventListener("load", measureBoxes);
+  }
+
   // Brief: sent without leaving the page; without JavaScript the form posts on its own
   var f = document.getElementById("brief-form");
   if (!f) return;
   var status = f.querySelector(".status"), btn = f.querySelector("button[type=submit]");
+  var canAjax = !!window.XMLHttpRequest && !!window.JSON;
   var started = false, touched = {};
   // the funnel, one step at a time: first touch, each field once, the platform picked, the send, what went wrong
   f.addEventListener("focusin", function (e) {
@@ -42,16 +65,36 @@
     var n = e.target && e.target.name;
     if (n && !bounced[n]) { bounced[n] = 1; track("form", { id: "invalid:" + n }); }
   }, true);
+  // what is asked for decides what else is shown: the platform only makes sense for an app
+  var platformBox = f.querySelector("[data-platform]");
+  function wanted() {
+    var out = [];
+    f.querySelectorAll("input[name=services]:checked").forEach(function (i) { out.push(i.value); });
+    return out;
+  }
+  function syncPlatform() { if (platformBox) platformBox.hidden = wanted().indexOf("app") < 0; }
+  syncPlatform();
+  var tagged = { platform: "p:", budget: "b:", timeline: "w:", via: "v:" };
   f.addEventListener("change", function (e) {
-    if (e.target && e.target.name === "platform") track("form", { id: "p:" + e.target.value });
+    var n = e.target && e.target.name;
+    if (n === "services") { syncPlatform(); track("form", { id: "s:" + e.target.value + (e.target.checked ? "" : "-") }); }
+    else if (tagged[n] && e.target.value) track("form", { id: tagged[n] + e.target.value });
   });
   if (/[?&]sent=1/.test(location.search)) status.textContent = f.getAttribute("data-ok");
 
   f.addEventListener("submit", function (e) {
+    if (!canAjax) return; // very old browser: the form posts the ordinary way and the server sends the visitor back
     e.preventDefault();
     if (btn.disabled) return;
     var data = {};
-    new FormData(f).forEach(function (v, k) { data[k] = String(v).trim(); });
+    for (var i = 0; i < f.elements.length; i++) {
+      var el = f.elements[i], nm = el.name;
+      if (!nm || nm === "services" || el.disabled || el.type === "submit" || el.type === "button") continue;
+      if ((el.type === "radio" || el.type === "checkbox") && !el.checked) continue;
+      data[nm] = String(el.value).trim();
+    }
+    data.services = wanted().join(",");
+    if (data.services && data.services.split(",").indexOf("app") < 0) delete data.platform;
     if (window.sv && window.sv.pid) data.pid = window.sv.pid;
     if (!data.text || !data.contact) {
       track("form", { id: "invalid:" + (data.text ? "contact" : "text") });
@@ -61,18 +104,24 @@
     track("form", { id: "submit" });
     btn.disabled = true;
     status.textContent = f.getAttribute("data-sending");
-    fetch(f.action, { method: "POST", body: JSON.stringify(data), credentials: "omit", headers: { "Content-Type": "text/plain" } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function () {
+    // XMLHttpRequest, not fetch: it works on every browser that can open the page
+    var x = new XMLHttpRequest();
+    x.open("POST", f.action, true);
+    x.setRequestHeader("Content-Type", "text/plain");
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      btn.disabled = false;
+      if (x.status >= 200 && x.status < 300) {
         status.textContent = f.getAttribute("data-ok");
         f.text.value = ""; f.contact.value = "";
-        track("lead", { platform: data.platform });
+        track("lead", { platform: data.platform || data.services });
+        if (window.sv && window.sv.track) window.sv.track("brief_sent", data.services || "any");
         track("form", { id: "sent" });
-      })
-      .catch(function () {
+      } else {
         status.textContent = f.getAttribute("data-err");
         track("form", { id: "error" });
-      })
-      .then(function () { btn.disabled = false; });
+      }
+    };
+    x.send(JSON.stringify(data));
   });
 })();

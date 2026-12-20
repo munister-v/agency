@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, NAMES, LOCALE, APPS, T } from "./strings.mjs";
+import { FX, SERVICES, BUDGETS, WHENS, VIAS } from "./strings-form.mjs";
 
 // Serbian is written in Latin script here: say so in hreflang and lang
 const HL = (x) => (x === "sr" ? "sr-Latn" : x);
@@ -35,8 +36,24 @@ const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal"], ["liqpay", 
 const NEAR = { sk: "cs", hr: "sr", bs: "sr", me: "sr", mo: "ro", mk: "bg", ca: "es", gl: "pt" };
 const path = (l) => (l === "en" ? "/" : `/${l}/`);
 
+// Browsers before 2020 (iOS 13 and older, old Android) cannot show WebP. Every WebP picture gets a <picture> with a PNG
+// (phone screens) or JPEG (portraits) of the same name for them; the others still take the WebP.
+function legacyPictures(html) {
+  return html.replace(/<img ([^>]*?)src="([^"]+)\.webp(\?v=\d+)"([^>]*)>/g, (m, pre, base, v, post) => {
+    const attrs = pre + post;
+    const srcset = (attrs.match(/srcset="([^"]*)"/) || [])[1];
+    const sizes = (attrs.match(/sizes="([^"]*)"/) || [])[1];
+    const rest = attrs.replace(/srcset="[^"]*"\s*/, "").replace(/sizes="[^"]*"\s*/, "").trim();
+    const avatar = base.startsWith("/avatars/");
+    const fallback = avatar ? `${base}.jpg${v}` : `${base.replace(/-\d+$/, "")}-560.png${v}`;
+    const set = srcset || `${base}.webp${v}`;
+    return `<picture><source type="image/webp" srcset="${set}"${sizes ? ` sizes="${sizes}"` : ""}><img ${rest} src="${fallback}"></picture>`;
+  });
+}
+
 function page(l) {
   const t = T[l];
+  const fx = FX[l];
   const url = SITE + path(l);
   const alt = LANGS.map((x) => `<link rel="alternate" hreflang="${HL(x)}" href="${SITE}${path(x)}">`).join("\n") +
     `\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
@@ -208,14 +225,26 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
     <form class="form" id="brief-form" action="${SV}/l" method="post" accept-charset="UTF-8" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-sending="${esc(t.sending)}">
       <input type="hidden" name="lang" value="${l}">
       <input type="hidden" name="site" value="agency">
-      <fieldset>
+      <fieldset class="need" data-need>
+        <legend>${esc(fx.need)} <span class="hint">${esc(fx.pick)}</span></legend>
+        ${SERVICES.map((v, i) => `<label class="opt opt--sm"><input type="checkbox" name="services" value="${v}"${v === "app" ? " checked" : ""}><span>${esc(fx.svc[i])}</span></label>`).join("\n        ")}
+      </fieldset>
+      <fieldset id="f-platform" data-platform>
         <legend>${esc(t.platform)}</legend>
         <label class="opt"><input type="radio" name="platform" value="ios"><span>iOS</span></label>
         <label class="opt"><input type="radio" name="platform" value="android"><span>Android</span></label>
         <label class="opt"><input type="radio" name="platform" value="both" checked><span>${esc(t.both)}</span></label>
       </fieldset>
       <div><label for="f-what">${esc(t.what)}</label><textarea id="f-what" name="text" maxlength="2000" required placeholder="${esc(t.whatPh)}"></textarea></div>
+      <div class="two">
+        <div><label for="f-budget">${esc(fx.budget)}</label><select id="f-budget" name="budget">${BUDGETS.map((v, i) => `<option value="${i ? v : ""}">${esc(fx.b[i])}</option>`).join("")}</select></div>
+        <div><label for="f-when">${esc(fx.when)}</label><select id="f-when" name="timeline"><option value=""></option>${WHENS.map((v, i) => `<option value="${v}">${esc(fx.w[i])}</option>`).join("")}</select></div>
+      </div>
       <div><label for="f-contact">${esc(t.contact)}</label><input id="f-contact" type="text" name="contact" maxlength="200" required autocomplete="email"></div>
+      <fieldset class="via">
+        <legend>${esc(fx.via)}</legend>
+        ${VIAS.map((v, i) => `<label class="opt opt--sm"><input type="radio" name="via" value="${v}"${i === 0 ? " checked" : ""}><span>${esc(fx.v[i])}</span></label>`).join("\n        ")}
+      </fieldset>
       <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" type="text" name="website" tabindex="-1" autocomplete="off"></div>
       <div class="send"><button class="bt" type="submit">${esc(t.send)}</button><p class="status" role="status" aria-live="polite"></p></div>
     </form>
@@ -242,7 +271,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 for (const l of LANGS) {
   const out = l === "en" ? join(ROOT, "index.html") : join(ROOT, l, "index.html");
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, page(l));
+  writeFileSync(out, legacyPictures(page(l)));
 }
 
 const today = new Date().toISOString().slice(0, 10);
