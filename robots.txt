@@ -1,4 +1,5 @@
 # agency.munister.com
+# Everything public is open to search engines and AI assistants; the Ukrainian address only forwards to the home page.
 User-agent: *
 Allow: /
 

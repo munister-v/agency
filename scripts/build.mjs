@@ -112,18 +112,25 @@ ${alt}
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:image" content="${SITE}/cover.png?v=4">
+<meta property="og:image" content="${SITE}/og/${l}.jpg?v=5">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(t.h1)}">
 <meta property="og:locale" content="${LOCALE[l]}">
 ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" content="${LOCALE[x]}">`).join("\n")}
 <meta property="og:site_name" content="Munister Agency">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(t.title)}">
+<meta name="twitter:description" content="${esc(t.desc)}">
+<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=5">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="icon" href="/favicon-32x32.png?v=5" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16x16.png?v=5" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" sizes="180x180">
+<link rel="manifest" href="/manifest.json?v=5">
 <link rel="preload" href="/fonts/cousine-400-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${v("site.css")}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -290,6 +297,13 @@ writeFileSync(join(ROOT, "uk", "index.html"), `<!DOCTYPE html>
 <body><a href="/">Munister Agency</a></body></html>
 `);
 
+writeFileSync(join(ROOT, "robots.txt"), `# agency.munister.com
+# Everything public is open to search engines and AI assistants; the Ukrainian address only forwards to the home page.
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`);
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
