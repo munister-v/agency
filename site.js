@@ -29,8 +29,22 @@
   var f = document.getElementById("brief-form");
   if (!f) return;
   var status = f.querySelector(".status"), btn = f.querySelector("button[type=submit]");
-  var started = false;
-  f.addEventListener("focusin", function () { if (!started) { started = true; track("form", { id: "start" }); } });
+  var started = false, touched = {};
+  // the funnel, one step at a time: first touch, each field once, the platform picked, the send, what went wrong
+  f.addEventListener("focusin", function (e) {
+    if (!started) { started = true; track("form", { id: "start" }); }
+    var n = e.target && e.target.name;
+    if ((n === "text" || n === "contact") && !touched[n]) { touched[n] = 1; track("form", { id: "f:" + n }); }
+  });
+  // the browser's own "please fill this in" stops the submit before our handler runs: count it here, once a field
+  var bounced = {};
+  f.addEventListener("invalid", function (e) {
+    var n = e.target && e.target.name;
+    if (n && !bounced[n]) { bounced[n] = 1; track("form", { id: "invalid:" + n }); }
+  }, true);
+  f.addEventListener("change", function (e) {
+    if (e.target && e.target.name === "platform") track("form", { id: "p:" + e.target.value });
+  });
   if (/[?&]sent=1/.test(location.search)) status.textContent = f.getAttribute("data-ok");
 
   f.addEventListener("submit", function (e) {
@@ -39,7 +53,12 @@
     var data = {};
     new FormData(f).forEach(function (v, k) { data[k] = String(v).trim(); });
     if (window.sv && window.sv.pid) data.pid = window.sv.pid;
-    if (!data.text || !data.contact) { (data.text ? f.contact : f.text).focus(); return; }
+    if (!data.text || !data.contact) {
+      track("form", { id: "invalid:" + (data.text ? "contact" : "text") });
+      (data.text ? f.contact : f.text).focus();
+      return;
+    }
+    track("form", { id: "submit" });
     btn.disabled = true;
     status.textContent = f.getAttribute("data-sending");
     fetch(f.action, { method: "POST", body: JSON.stringify(data), credentials: "omit", headers: { "Content-Type": "text/plain" } })
@@ -48,6 +67,7 @@
         status.textContent = f.getAttribute("data-ok");
         f.text.value = ""; f.contact.value = "";
         track("lead", { platform: data.platform });
+        track("form", { id: "sent" });
       })
       .catch(function () {
         status.textContent = f.getAttribute("data-err");

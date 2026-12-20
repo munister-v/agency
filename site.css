@@ -175,7 +175,70 @@ h2{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spacing:-.04em;mar
 .fo a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
 .fo a[aria-current]{font-weight:700}
 
+
+/* Language menu: fourteen entries scroll instead of running off the screen */
+.lang ul{max-height:min(70svh,560px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Cover: five phones in a fan, Irpin City in front, a blue glow behind */
+.cover .plate figure::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(58% 46% at 50% 58%,rgba(63,116,204,.42),transparent 72%),radial-gradient(34% 30% at 92% 6%,rgba(255,255,255,.07),transparent 70%),radial-gradient(40% 30% at 6% 96%,rgba(63,116,204,.2),transparent 70%)}
+.screens.fan{display:grid;place-items:center;gap:0}
+.screens.fan img{grid-area:1/1;height:min(100cqh,92cqw,720px);transform-origin:50% 62%;transition:filter .4s}
+.fan .f3{z-index:3;animation:rise .9s cubic-bezier(.16,1,.3,1) .05s both,bob 7s ease-in-out 1s infinite alternate}
+.fan .f2{z-index:2;transform:translateX(-31cqw) scale(.86) rotate(-5deg);animation:rise .9s cubic-bezier(.16,1,.3,1) .2s both,bob 8s ease-in-out 1.4s infinite alternate-reverse}
+.fan .f4{z-index:2;transform:translateX(31cqw) scale(.86) rotate(5deg);animation:rise .9s cubic-bezier(.16,1,.3,1) .3s both,bob 8.5s ease-in-out 1.2s infinite alternate-reverse}
+.fan .f1{z-index:1;transform:translateX(-52cqw) scale(.72) rotate(-9deg);filter:brightness(.62) drop-shadow(0 24px 40px rgba(0,0,0,.6));animation:rise 1s cubic-bezier(.16,1,.3,1) .4s both}
+.fan .f5{z-index:1;transform:translateX(52cqw) scale(.72) rotate(9deg);filter:brightness(.62) drop-shadow(0 24px 40px rgba(0,0,0,.6));animation:rise 1s cubic-bezier(.16,1,.3,1) .5s both}
+@keyframes rise{from{opacity:0;scale:.94;translate:0 28px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes bob{from{translate:0 0}to{translate:0 -10px}}
+
+/* Work: Irpin City and EPRIS Journal lead, each on a ground of its own; the rest follow */
+.apps{grid-template-columns:repeat(12,minmax(0,1fr))}
+.apps > li{grid-column:span 3}
+.apps > li:nth-child(-n+2){grid-column:span 6}
+.apps figure{position:relative;isolation:isolate;border-radius:8px}
+.apps figure::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 50% 0%,rgba(255,255,255,.55),transparent 70%)}
+.apps li:nth-child(-n+2) figure{aspect-ratio:16/10.4;padding-top:clamp(22px,3vw,44px)}
+.apps li:nth-child(-n+2) img{height:118%}
+.apps li:nth-child(-n+2) b{font-size:clamp(24px,2.3vw,34px)}
+.apps li:nth-child(-n+2) p{font-size:16px;max-width:34ch}
+.apps li.app--irpin figure{background:linear-gradient(160deg,#17403a 0%,#0b1a18 70%)}
+.apps li.app--irpin figure::before{background:radial-gradient(60% 50% at 50% 0%,rgba(120,220,200,.28),transparent 70%)}
+.apps li.app--epris figure{background:linear-gradient(160deg,#f6f0e4 0%,#e6dcc8 100%)}
+.apps li.app--mist figure{background:linear-gradient(160deg,#34322d 0%,#0e0e0d 75%)}
+.apps li.app--mist figure::before{background:radial-gradient(60% 50% at 50% 0%,rgba(226,196,140,.25),transparent 70%)}
+.apps li.app--teached figure{background:linear-gradient(160deg,#e3f4ee 0%,#c9e6dd 100%)}
+.apps li.app--cassiopeia figure{background:linear-gradient(160deg,#e9eff9 0%,#cfdbf0 100%)}
+.apps li.app--teleepris figure{background:linear-gradient(160deg,#243060 0%,#0d1226 75%)}
+.apps li.app--teleepris figure::before{background:radial-gradient(60% 50% at 50% 0%,rgba(130,160,255,.28),transparent 70%)}
+.apps li:nth-child(n+3) figure{aspect-ratio:4/4.6}
+.apps a:hover figure,.apps a:focus-visible figure{box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.apps figure{transition:box-shadow .3s}
+
+/* Payments: four groups on the pale page, each with its chips */
+.paypg{display:flex;align-items:center;background:var(--pale)}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,20px);width:100%}
+.pays > li{display:flex;flex-direction:column;gap:14px;padding:clamp(18px,2vw,28px);border-radius:10px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.pays h3{font-size:clamp(17px,1.4vw,20px);line-height:1.25;letter-spacing:-.02em}
+.pays p{margin-top:auto;font-size:14.5px;line-height:1.45;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border:1px solid var(--hair);border-radius:999px;background:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.chip img{height:19px;width:auto;flex:none}
+.chip--applepay img,.chip--googlepay img{height:21px}
+.chip--monobank{font-weight:800;letter-spacing:-.03em}
+.chip--liqpay,.chip--wayforpay,.chip--fondy{letter-spacing:-.02em}
+.chip--privatbank{letter-spacing:0}
+
+/* Services: three columns under a heavy rule */
+.serv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,48px)}
+.serv li{padding-top:18px;border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:8px}
+.serv i{font-style:normal;font-family:var(--head);font-size:15px;color:var(--blue)}
+.serv h3{font-size:clamp(20px,1.8vw,26px);line-height:1.2;letter-spacing:-.03em}
+.serv p{font-size:15.5px;line-height:1.5;color:var(--soft);max-width:34ch}
+.servfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:clamp(28px,3.5vw,48px);padding-top:18px;border-top:1px solid var(--hair)}
+.servfoot .small{margin:0;max-width:60ch}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.apps img,.bt{transition:none}}
+@media (prefers-reduced-motion:reduce){.screens.fan img{animation:none!important}}
 
 @media (max-width:1100px){
   .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -209,4 +272,33 @@ h2{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spacing:-.04em;mar
   .screens.three img:nth-child(1){margin-right:-12cqw}
   .screens.three img:nth-child(3){margin-left:-12cqw}
   .fo{flex-direction:column;align-items:flex-start}
+}
+
+@media (max-width:1100px){
+  .apps > li,.apps > li:nth-child(-n+2){grid-column:span 6}
+  .apps li:nth-child(n+3) figure{aspect-ratio:4/4.4}
+}
+@media (max-width:900px){
+  .serv{grid-template-columns:1fr}
+  .serv li{padding-bottom:8px}
+  .pg.paypg{padding-top:0}
+  .fan .f2{transform:translateX(-28cqw) scale(.86) rotate(-5deg)}
+  .fan .f4{transform:translateX(28cqw) scale(.86) rotate(5deg)}
+  .fan .f1{transform:translateX(-47cqw) scale(.72) rotate(-9deg)}
+  .fan .f5{transform:translateX(47cqw) scale(.72) rotate(9deg)}
+}
+@media (max-width:640px){
+  .pays{grid-template-columns:1fr}
+  .apps > li:nth-child(-n+2){grid-column:span 12}
+  .apps > li:nth-child(n+3){grid-column:span 6}
+  .apps li:nth-child(-n+2) figure{aspect-ratio:4/3.4}
+  .apps li:nth-child(-n+2) img{height:112%}
+  .servfoot .bt{flex:1 1 100%}
+}
+
+/* Long words in the narrower languages break instead of running out of the column */
+h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:640px){
+  .cover h1{font-size:clamp(2.1rem,9.2vw,3rem);max-width:12ch}
+  h2{font-size:clamp(1.8rem,8vw,2.4rem)}
 }

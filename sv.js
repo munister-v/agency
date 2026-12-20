@@ -4,7 +4,8 @@
    buttons and outbound links, and on leaving how long the page was in front and how far
    it was scrolled.
    <script src="/sv.js" data-site="agency" data-endpoint="https://api.munister.com/sv" defer></script>
-   Other scripts can add an event: window.sv("lead", {platform: "ios"}). */
+   Other scripts can add an event: window.sv("lead", {platform: "ios"}).
+   The server keeps seven kinds: view, sec, click, out, form, lead, leave. */
 (function () {
   "use strict";
   var me = document.currentScript;
@@ -38,19 +39,23 @@
     utm: utm, wd: navigator.webdriver ? 1 : 0, touch: "ontouchstart" in window ? 1 : 0
   });
 
-  // sections that came into view, once each
+  // sections that came into view, once each. A section counts when it crosses the middle band of the
+  // screen, so a section taller than the phone (the apps grid, the payments) is still seen.
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var id = e.target.getAttribute("data-sec");
         if (e.isIntersecting && !seen[id]) { seen[id] = 1; send("sec", { id: id }); io.unobserve(e.target); }
       });
-    }, { threshold: 0.35 });
-    document.addEventListener("DOMContentLoaded", function () {
-      document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); });
-    });
-    if (document.readyState !== "loading") document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); });
+    }, { rootMargin: "-40% 0px -40% 0px", threshold: 0 });
+    var watch = function () { document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); }); };
+    if (document.readyState !== "loading") watch(); else document.addEventListener("DOMContentLoaded", watch);
   }
+
+  // the address is copied instead of clicked: still a lead worth knowing about
+  document.addEventListener("copy", function () {
+    try { if (/@/.test(String(getSelection()))) send("click", { id: "mail:copy" }); } catch (e) {}
+  });
 
   // clicks on marked buttons, mail links and links to other sites
   document.addEventListener("click", function (ev) {
