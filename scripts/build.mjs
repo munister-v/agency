@@ -30,8 +30,16 @@ const PAY = {
   fondy: { name: "Fondy", text: "Fondy" },
   monobank: { name: "monobank", text: "monobank" },
   privatbank: { name: "PrivatBank", text: "PrivatBank" },
+  visa: { name: "Visa", svg: "visa", h: 15 },
+  mastercard: { name: "Mastercard", svg: "mastercard", text: "Mastercard", h: 22 },
+  revolut: { name: "Revolut", svg: "revolut", text: "Revolut", h: 18 },
+  wise: { name: "Wise", svg: "wise", text: "Wise", h: 16 },
+  n26: { name: "N26", svg: "n26", h: 15 },
+  monzo: { name: "Monzo", svg: "monzo", text: "Monzo", h: 20 },
+  hsbc: { name: "HSBC", svg: "hsbc", text: "HSBC", h: 17 },
+  deutschebank: { name: "Deutsche Bank", svg: "deutschebank", text: "Deutsche Bank", h: 18 },
 };
-const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal"], ["liqpay", "wayforpay", "fondy"], ["monobank", "privatbank"]];
+const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal", "visa", "mastercard"], ["liqpay", "wayforpay", "fondy"], ["monobank", "privatbank"], ["revolut", "wise", "n26", "monzo", "hsbc", "deutschebank"]];
 // browser languages we send to a close relative we have a page for
 const NEAR = { sk: "cs", hr: "sr", bs: "sr", me: "sr", mo: "ro", mk: "bg", ca: "es", gl: "pt" };
 const path = (l) => (l === "en" ? "/" : `/${l}/`);
@@ -73,7 +81,7 @@ function page(l) {
       {
         "@type": "Offer",
         itemOffered: { "@type": "Service", name: t.h1 },
-        priceSpecification: { "@type": "PriceSpecification", minPrice: 300, priceCurrency: "EUR" },
+        priceSpecification: { "@type": "PriceSpecification", minPrice: 400, priceCurrency: "EUR" },
       },
       ...t.serv.map(([name, text]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description: text } })),
     ],
@@ -115,7 +123,7 @@ ${alt}
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:image" content="${SITE}/og/${l}.jpg?v=5">
+<meta property="og:image" content="${SITE}/og/${l}.jpg?v=6">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -126,7 +134,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(t.title)}">
 <meta name="twitter:description" content="${esc(t.desc)}">
-<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=5">
+<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=6">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
