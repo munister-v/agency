@@ -69,9 +69,10 @@ h2{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spacing:-.04em;mar
 
 /* Buttons: pills, the first solid, the rest outlined */
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,2.6vw,34px)}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;border:1px solid var(--ink);font-family:var(--body);font-size:16px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;min-width:150px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);font-family:var(--body);font-size:15px;font-weight:600;letter-spacing:.01em;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .bt--solid{background:var(--ink);color:#fff}
 .bt--solid:hover{background:var(--blue);border-color:var(--blue)}
+.bt:active{transform:translateY(1px)}
 .bt--line{background:transparent;color:var(--ink)}
 .bt--line:hover{background:var(--ink);color:#fff}
 
@@ -124,8 +125,9 @@ h2{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spacing:-.04em;mar
 .apps .k{margin-top:14px;font-size:13px;color:var(--soft)}
 .apps b{font-family:var(--head);font-weight:400;font-size:clamp(20px,1.7vw,24px);line-height:1.2;letter-spacing:-.02em}
 .apps p{margin-top:4px;font-size:15px;line-height:1.45}
-.apps .st{margin-top:auto;padding-top:10px;font-size:14px;font-weight:600}
-.apps a:hover .st,.apps a:focus-visible .st{text-decoration:underline;text-underline-offset:4px}
+.apps .st{margin-top:auto;padding-top:14px}
+.apps .st img{display:block;width:120px;height:40px;transition:opacity .2s}
+.apps a:hover .st img,.apps a:focus-visible .st img{opacity:.8}
 
 /* Steps and team */
 .steps{margin-top:clamp(10px,1.6vw,20px);max-width:36rem;counter-reset:s}
@@ -138,7 +140,7 @@ h2{font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spacing:-.04em;mar
 .team .kick{margin:0}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px)}
 .people li{display:flex;flex-direction:column;align-items:flex-start}
-.people img{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;border-radius:4px;filter:grayscale(1)}
+.people img{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:4px}
 .people h3{margin-top:14px;font-size:clamp(18px,1.5vw,21px);line-height:1.25;letter-spacing:-.02em}
 .people p{font-size:14px;color:var(--soft)}
 

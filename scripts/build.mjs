@@ -44,7 +44,7 @@ function page(l) {
   const facts = t.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
   const apps = APPS.map((a) => {
     const [k, line] = t.apps[a.id];
-    return `<li><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}.webp?v=1" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st">${esc(t.store)} ↗</span></a></li>`;
+    return `<li><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}.webp?v=1" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st"><img src="/img/app-store.svg" alt="${esc(t.store)}" width="120" height="40" loading="lazy" decoding="async"></span></a></li>`;
   }).join("");
   const steps = t.steps.map(([h, p], i) => `<li><i>0${i + 1}</i><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("");
   // On the English root only: a first visit from a browser set to one of our other languages goes there,
@@ -137,8 +137,8 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   <div class="pg team pale">
     <p class="kick">${esc(t.teamKick)}</p>
     <ul class="people">
-      <li><img src="/avatars/viacheslav-munister.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
-      <li><img src="/avatars/edward-nesterov.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
+      <li><img src="/avatars/viacheslav-munister.webp?v=2" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
+      <li><img src="/avatars/edward-nesterov.webp?v=2" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
     </ul>
   </div>
 </section>
