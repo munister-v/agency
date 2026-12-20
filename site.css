@@ -241,9 +241,6 @@ h2{font-size:2rem;font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spa
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.apps img,.bt{transition:none}}
 @media (prefers-reduced-motion:reduce){.screens.fan img{animation:none!important}}
 
-@media (max-width:1100px){
-  .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media (max-width:900px){
   .spread{grid-template-columns:1fr}
   .pg{min-height:0}
