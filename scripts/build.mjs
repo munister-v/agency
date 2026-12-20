@@ -1,7 +1,7 @@
 // Builds agency.munister.com: one page per language from scripts/strings.mjs.
 //   node scripts/build.mjs
 // Writes index.html (English) and one folder per other language (de/, pl/, ... tr/) with index.html, plus sitemap.xml.
-import { writeFileSync, mkdirSync, statSync } from "node:fs";
+import { writeFileSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, NAMES, LOCALE, APPS, T } from "./strings.mjs";
@@ -38,6 +38,9 @@ const path = (l) => (l === "en" ? "/" : `/${l}/`);
 
 // Browsers before 2020 (iOS 13 and older, old Android) cannot show WebP. Every WebP picture gets a <picture> with a PNG
 // (phone screens) or JPEG (portraits) of the same name for them; the others still take the WebP.
+// the copy-protection script is a kilobyte: inline, it costs no request and does not hold up the page
+const PROTECT = readFileSync(join(ROOT, "site-protection.js"), "utf8").replace(/\/\/[^\n]*\n/g, "\n").replace(/\n\s*/g, "\n").trim();
+
 function legacyPictures(html) {
   return html.replace(/<img ([^>]*?)src="([^"]+)\.webp(\?v=\d+)"([^>]*)>/g, (m, pre, base, v, post) => {
     const attrs = pre + post;
@@ -102,7 +105,7 @@ function page(l) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-${pick}<script src="/site-protection.js?v=1"></script>
+${pick}<script>${PROTECT}</script>
 <title>${esc(t.title)}</title>
 <meta name="description" content="${esc(t.desc)}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -132,6 +135,8 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" sizes="180x180">
 <link rel="manifest" href="/manifest.json?v=5">
 <link rel="preload" href="/fonts/cousine-400-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/nunito-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="/img/irpin-560.webp?v=5" imagesrcset="/img/irpin-560.webp?v=5 560w, /img/irpin.webp?v=5 760w" imagesizes="(max-width:760px) 70vw, 400px" fetchpriority="high">
 <link rel="stylesheet" href="/site.css?v=${v("site.css")}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/sv.js?v=${v("sv.js")}" data-site="agency" data-endpoint="${SV}" defer></script>
