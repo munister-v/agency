@@ -1,0 +1,201 @@
+// Builds agency.munister.com: one page per language from scripts/strings.mjs.
+//   node scripts/build.mjs
+// Writes index.html (English) and uk/, de/, pl/, es/, it/, fr/ index.html, plus sitemap.xml.
+import { writeFileSync, mkdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { LANGS, NAMES, LOCALE, APPS, T } from "./strings.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = "https://agency.munister.com";
+const SV = process.env.SV || "https://api.munister.com/sv"; // visit counter and briefs (VPS, munister-pulse)
+const MAIL = "munister@outlook.com";
+
+// cache-busting stamp from the file's own change time
+const v = (f) => Math.floor(statSync(join(ROOT, f)).mtimeMs / 1000).toString(36);
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const path = (l) => (l === "en" ? "/" : `/${l}/`);
+
+function page(l) {
+  const t = T[l];
+  const url = SITE + path(l);
+  const alt = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${SITE}${path(x)}">`).join("\n") +
+    `\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "Munister Agency",
+    url,
+    description: t.desc,
+    email: MAIL,
+    inLanguage: l,
+    areaServed: ["EU", "UA", "US"],
+    makesOffer: {
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: t.h1 },
+      priceSpecification: { "@type": "PriceSpecification", minPrice: 300, priceCurrency: "EUR" },
+    },
+  };
+  const langMenu = LANGS.map((x) =>
+    `<li><a href="${path(x)}" hreflang="${x}" lang="${x}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${NAMES[x]}<span>${x.toUpperCase()}</span></a></li>`).join("");
+  const langFoot = LANGS.map((x) =>
+    `<a href="${path(x)}" hreflang="${x}" lang="${x}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${x.toUpperCase()}</a>`).join("");
+  const facts = t.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
+  const apps = APPS.map((a) => {
+    const [k, line] = t.apps[a.id];
+    return `<li><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}.webp?v=1" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st">${esc(t.store)} ↗</span></a></li>`;
+  }).join("");
+  const steps = t.steps.map(([h, p], i) => `<li><i>0${i + 1}</i><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("");
+  // On the English root only: a first visit from a browser set to one of our other languages goes there,
+  // unless the visitor has picked a language before (kept in localStorage by site.js).
+  const pick = l === "en" ? `<script>(function(){try{if(localStorage.getItem("lang")||location.search)return;var L=${JSON.stringify(LANGS.filter((x) => x !== "en"))},n=(navigator.languages||[navigator.language||""]);for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(c==="en")return;if(c==="ru")c="uk";if(L.indexOf(c)>-1){try{sessionStorage.setItem("svref",document.referrer)}catch(e){}location.replace("/"+c+"/"+location.hash);return}}}catch(e){}})();</script>\n` : "";
+
+  return `<!DOCTYPE html>
+<html lang="${l}" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+${pick}<script src="/site-protection.js?v=1"></script>
+<title>${esc(t.title)}</title>
+<meta name="description" content="${esc(t.desc)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${alt}
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(t.title)}">
+<meta property="og:description" content="${esc(t.desc)}">
+<meta property="og:image" content="${SITE}/cover.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="${LOCALE[l]}">
+${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" content="${LOCALE[x]}">`).join("\n")}
+<meta property="og:site_name" content="Munister Agency">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.json">
+<link rel="preload" href="/fonts/cousine-400-${l === "uk" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=${v("site.css")}">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script src="/sv.js?v=${v("sv.js")}" data-site="agency" data-endpoint="${SV}" defer></script>
+<script src="/site.js?v=${v("site.js")}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">${esc(t.skip)}</a>
+<header class="head">
+  <a class="wordmark" href="${path(l)}">Munister Agency</a>
+  <details class="lang">
+    <summary aria-label="${esc(t.langLabel)}: ${NAMES[l]}">${l.toUpperCase()}</summary>
+    <ul>${langMenu}</ul>
+  </details>
+</header>
+<main id="main">
+
+<section class="spread cover" id="top" data-sec="cover" aria-labelledby="h-top">
+  <div class="pg tp">
+    <div class="ctop"><span class="a">MUNISTER</span><span>iOS · Android</span></div>
+    <h1 id="h-top">${esc(t.h1)}</h1>
+    <p class="lede">${esc(t.coverLede)}</p>
+    <div class="go"><a class="bt bt--solid" href="#brief" data-sv="cta:cover">${esc(t.getPrice)}</a><a class="bt bt--line" href="#work" data-sv="cta:apps">${esc(t.ourApps)}</a></div>
+    <p class="by"><b>Viacheslav Munister &amp; Edward Nesterov</b>${esc(t.by)}</p>
+  </div>
+  <div class="pg plate dark"><figure>
+    <div class="screens three"><img src="/img/mist.webp?v=1" alt="MIST Diamond" width="760" height="1526" fetchpriority="high" decoding="async"><img src="/img/teached.webp?v=1" alt="TeachEd" width="760" height="1526" decoding="async"><img src="/img/cassiopeia.webp?v=1" alt="Cassiopeia" width="760" height="1526" decoding="async"></div>
+    <figcaption>${esc(t.coverCap)}</figcaption>
+  </figure></div>
+</section>
+
+<section class="spread" id="price" data-sec="price" aria-labelledby="h-price">
+  <div class="pg txt"><div>
+    <p class="kick">${esc(t.priceKick)}</p>
+    <h2 id="h-price">${esc(t.priceH2)}</h2>
+    <p class="lede">${esc(t.priceLede)}</p>
+    <dl class="facts">${facts}</dl>
+    <p class="small">${esc(t.priceNote)}</p>
+    <div class="go"><a class="bt bt--solid" href="#brief" data-sv="cta:price">${esc(t.getPrice)}</a></div>
+  </div></div>
+  <div class="pg plate sky price-pg" aria-hidden="true"><div class="price"><span class="from">${esc(t.from)}</span><span class="num">${esc(t.num).replace(" ", "&#8239;")}</span><span class="cap">${esc(t.priceCap)}</span></div></div>
+</section>
+
+<section class="spread" id="work" data-sec="work" aria-labelledby="h-work">
+  <div class="pg wide">
+    <div class="top"><div><p class="kick">${esc(t.workKick)}</p><h2 id="h-work">${esc(t.workH2)}</h2></div><p class="lede">${esc(t.workLede)}</p></div>
+    <ul class="apps">${apps}</ul>
+  </div>
+</section>
+
+<section class="spread" id="how" data-sec="how" aria-labelledby="h-how">
+  <div class="pg txt"><div>
+    <p class="kick">${esc(t.howKick)}</p>
+    <h2 id="h-how">${esc(t.howH2)}</h2>
+    <ol class="steps">${steps}</ol>
+  </div></div>
+  <div class="pg team pale">
+    <p class="kick">${esc(t.teamKick)}</p>
+    <ul class="people">
+      <li><img src="/avatars/viacheslav-munister.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
+      <li><img src="/avatars/edward-nesterov.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="back" id="brief" data-sec="brief" aria-labelledby="h-brief">
+  <div class="back-in">
+    <div>
+      <h2 id="h-brief">${esc(t.briefH2)}</h2>
+      <p class="note">${esc(t.briefNote)}</p>
+      <p class="small" style="color:#fff;opacity:.85;margin-top:28px">${esc(t.orWrite)}</p>
+      <a class="mail" href="mailto:${MAIL}?subject=App" data-sv="cta:mail">${MAIL}</a>
+    </div>
+    <form class="form" id="brief-form" action="${SV}/l" method="post" accept-charset="UTF-8" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-sending="${esc(t.sending)}">
+      <input type="hidden" name="lang" value="${l}">
+      <input type="hidden" name="site" value="agency">
+      <fieldset>
+        <legend>${esc(t.platform)}</legend>
+        <label class="opt"><input type="radio" name="platform" value="ios"><span>iOS</span></label>
+        <label class="opt"><input type="radio" name="platform" value="android"><span>Android</span></label>
+        <label class="opt"><input type="radio" name="platform" value="both" checked><span>${esc(t.both)}</span></label>
+      </fieldset>
+      <div><label for="f-what">${esc(t.what)}</label><textarea id="f-what" name="text" maxlength="2000" required placeholder="${esc(t.whatPh)}"></textarea></div>
+      <div><label for="f-contact">${esc(t.contact)}</label><input id="f-contact" type="text" name="contact" maxlength="200" required autocomplete="email"></div>
+      <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="send"><button class="bt" type="submit">${esc(t.send)}</button><p class="status" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+  <footer class="fo">
+    <span>© ${new Date().getFullYear()} Munister Agency</span>
+    <nav aria-label="${esc(t.langLabel)}">${langFoot}</nav>
+    <span><a href="mailto:${MAIL}">${MAIL}</a> · <a href="https://instagram.com/munister.agency" target="_blank" rel="noopener">Instagram</a></span>
+  </footer>
+</section>
+
+</main>
+<noscript><img src="${SV}/p.gif?s=agency&amp;p=${encodeURIComponent(path(l))}" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>
+</body>
+</html>
+`;
+}
+
+for (const l of LANGS) {
+  const out = l === "en" ? join(ROOT, "index.html") : join(ROOT, l, "index.html");
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, page(l));
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const urls = LANGS.map((l) => `  <url>
+    <loc>${SITE}${path(l)}</loc>
+    <lastmod>${today}</lastmod>
+${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${path(x)}"/>`).join("\n")}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>
+  </url>`).join("\n");
+writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls}
+</urlset>
+`);
+console.log("built", LANGS.length, "pages");
