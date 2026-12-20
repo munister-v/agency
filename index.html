@@ -4,7 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>(function(){try{if(localStorage.getItem("lang")||location.search)return;var L=["de","pl","es","it","fr","sr","cs","ro","bg","pt","nl","tr"],M={"sk":"cs","hr":"sr","bs":"sr","me":"sr","mo":"ro","mk":"bg","ca":"es","gl":"pt"},n=(navigator.languages||[navigator.language||""]);for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(c==="en")return;c=M[c]||c;if(L.indexOf(c)>-1){try{sessionStorage.setItem("svref",document.referrer)}catch(e){}location.replace("/"+c+"/"+location.hash);return}}}catch(e){}})();</script>
-<script src="/site-protection.js?v=1"></script>
+<script>(() => {
+'use strict';
+const editableSelector = 'input, textarea, select, [contenteditable="true"]';
+const isEditable = target => target instanceof Element && Boolean(target.closest(editableSelector));
+const stop = event => {
+if (isEditable(event.target)) return;
+event.preventDefault();
+event.stopPropagation();
+};
+document.documentElement.classList.add('site-protected');
+['contextmenu', 'copy', 'cut', 'selectstart'].forEach(type => {
+document.addEventListener(type, stop, true);
+});
+document.addEventListener('dragstart', event => {
+if (event.target instanceof Element && event.target.closest('img, picture, video, canvas, svg')) {
+stop(event);
+}
+}, true);
+document.addEventListener('keydown', event => {
+const command = event.ctrlKey || event.metaKey;
+const key = event.key.toLowerCase();
+const blockedCommand = command && ['a', 'c', 'p', 's', 'u', 'x'].includes(key);
+const blockedTools = command && event.shiftKey && ['c', 'i', 'j', 'k'].includes(key);
+if (event.key === 'F12' || blockedTools || (blockedCommand && !isEditable(event.target))) {
+stop(event);
+}
+}, true);
+const style = document.createElement('style');
+style.textContent = `
+html.site-protected body,
+html.site-protected body *:not(input):not(textarea):not(select):not(option) {
+-webkit-user-select: none !important;
+user-select: none !important;
+-webkit-touch-callout: none !important;
+}
+html.site-protected img,
+html.site-protected picture,
+html.site-protected video,
+html.site-protected canvas,
+html.site-protected svg {
+-webkit-user-drag: none !important;
+user-drag: none !important;
+}
+@media print {
+html.site-protected body { visibility: hidden !important; }
+}
+`;
+document.head.appendChild(style);
+})();</script>
 <title>Munister Agency · iOS and Android apps for business, from €300</title>
 <meta name="description" content="iOS and Android apps for cafés, shops, clinics, schools and studios, built and published in the App Store and Google Play. From €300, price fixed up front.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -58,7 +106,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" sizes="180x180">
 <link rel="manifest" href="/manifest.json?v=5">
 <link rel="preload" href="/fonts/cousine-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=tqcof4">
+<link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="/img/irpin-560.webp?v=5" imagesrcset="/img/irpin-560.webp?v=5 560w, /img/irpin.webp?v=5 760w" imagesizes="(max-width:760px) 70vw, 400px" fetchpriority="high">
+<link rel="stylesheet" href="/site.css?v=tqcokb">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Munister Agency","url":"https://agency.munister.com/","description":"iOS and Android apps for cafés, shops, clinics, schools and studios, built and published in the App Store and Google Play. From €300, price fixed up front.","email":"munister@outlook.com","inLanguage":"en","areaServed":["EU","UA","US"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Apps for iOS and Android. From €300."},"priceSpecification":{"@type":"PriceSpecification","minPrice":300,"priceCurrency":"EUR"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Consulting","description":"Scope, budget and roadmap for an app or a system, before the first line of code."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Technical audit","description":"We review your app, site, data flows and payments, and hand you a list of fixes by priority."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bookkeeping automation","description":"Invoices, bank statements and reports connected to your accounting tool. Your accountant keeps the books."}}]}</script>
 <script src="/sv.js?v=tqcoed" data-site="agency" data-endpoint="https://api.munister.com/sv" defer></script>
 <script src="/site.js?v=tqcoed" defer></script>
