@@ -357,10 +357,11 @@ export const EXTRA = {
     pay: [
       ["Wallets", "Pay from the phone with one tap."],
       ["Cards worldwide", "International cards and digital wallets."],
-      ["Ukrainian acquiring", "Cards in hryvnia, receipts and payment status."],
+      ["Ukrainian payment gateways", "Cards in hryvnia, receipts and payment status."],
       ["Bank APIs", "Accounts, statements and payment status straight from the bank."],
     ],
     payNote: "Payment runs on the provider’s own secure page. Names and logos belong to their owners and do not imply a partnership.",
+    ck: ["Cookies are on by default. One cookie lets us recognise you when you return and see which link or ad brought you. Nothing is sent to ad networks. You can turn it off here.", "Allow", "Turn off", "What is stored", "Cookie sv_c (1 year): remembers your answer here. Cookie sv_a (13 months): a random visitor number, how many times you came, and the first link or ad you came from. Either way we see your country (from your network address, which we do not keep), device type and screen size. Nothing is shared with ad networks. Browsers that send the “Global Privacy Control” signal get no cookie at all.", "Cookies"],
     servKick: "Services", servH2: "More than apps.",
     servLede: "Consulting, audit and bookkeeping automation for small business.",
     serv: [
@@ -371,36 +372,17 @@ export const EXTRA = {
     servNote: "A technical and process review, not a statutory financial audit or tax advice.",
     servCta: "Discuss a task",
   },
-  uk: {
-    payKick: "Платежі", payH2: "Гроші в застосунку — як слід.",
-    payLede: "Картки, гаманці та банківські API, підключені до вашого застосунку.",
-    pay: [
-      ["Гаманці", "Оплата з телефона одним дотиком."],
-      ["Картки у світі", "Міжнародні картки та електронні гаманці."],
-      ["Українські еквайринги", "Картки в гривні, чеки й статус платежу."],
-      ["Банківські API", "Рахунки, виписки й статус платежу просто з банку."],
-    ],
-    payNote: "Оплата проходить на захищеній сторінці самого провайдера. Назви й логотипи належать їхнім власникам і не означають партнерства.",
-    servKick: "Послуги", servH2: "Не лише застосунки.",
-    servLede: "Консалтинг, аудит і автоматизація бухобліку для малого бізнесу.",
-    serv: [
-      ["Консалтинг", "Обсяг, бюджет і план застосунку чи системи ще до першого рядка коду."],
-      ["Технічний аудит", "Перевіряємо застосунок, сайт, потоки даних і платежі та віддаємо список правок за пріоритетом."],
-      ["Автоматизація бухобліку", "Рахунки, банківські виписки й звіти, пов’язані з вашою обліковою програмою. Облік веде ваш бухгалтер."],
-    ],
-    servNote: "Технічна й процесна перевірка, а не обов’язковий фінансовий аудит чи податкова порада.",
-    servCta: "Обговорити задачу",
-  },
   de: {
     payKick: "Zahlungen", payH2: "Geld in der App, sauber gelöst.",
     payLede: "Karten, Wallets und Bank-APIs, angebunden an Ihre App.",
     pay: [
       ["Wallets", "Bezahlen mit dem Telefon, mit einem Fingertipp."],
       ["Karten weltweit", "Internationale Karten und digitale Geldbörsen."],
-      ["Ukrainische Acquirer", "Karten in Hrywnja, Belege und Zahlungsstatus."],
+      ["Ukrainische Zahlungsanbieter", "Karten in Hrywnja, Belege und Zahlungsstatus."],
       ["Bank-APIs", "Konten, Umsätze und Zahlungsstatus direkt von der Bank."],
     ],
     payNote: "Die Zahlung läuft über die gesicherte Seite des Anbieters. Namen und Logos gehören ihren Inhabern und bedeuten keine Partnerschaft.",
+    ck: ["Cookies sind standardmäßig an. Ein Cookie hilft uns, Sie bei der Rückkehr zu erkennen und zu sehen, über welchen Link oder welche Anzeige Sie kamen. An Werbenetzwerke geht nichts. Hier können Sie es ausschalten.", "Erlauben", "Ausschalten", "Was gespeichert wird", "Cookie sv_c (1 Jahr): merkt sich Ihre Antwort hier. Cookie sv_a (13 Monate): eine zufällige Besuchernummer, wie oft Sie da waren und über welchen Link oder welche Anzeige Sie zuerst kamen. In jedem Fall sehen wir Ihr Land (aus der Netzwerkadresse, die wir nicht speichern), Gerätetyp und Bildschirmgröße. Nichts wird an Werbenetzwerke weitergegeben. Browser mit dem Signal „Global Privacy Control“ erhalten gar kein Cookie.", "Cookies"],
     servKick: "Leistungen", servH2: "Mehr als Apps.",
     servLede: "Beratung, Audit und Buchhaltungsautomatisierung für kleine Unternehmen.",
     serv: [
@@ -417,10 +399,11 @@ export const EXTRA = {
     pay: [
       ["Portfele", "Płatność telefonem jednym dotknięciem."],
       ["Karty na świecie", "Karty międzynarodowe i portfele elektroniczne."],
-      ["Ukraińskie acquiring", "Karty w hrywnach, potwierdzenia i status płatności."],
+      ["Ukraińskie bramki płatności", "Karty w hrywnach, potwierdzenia i status płatności."],
       ["API banków", "Rachunki, wyciągi i status płatności prosto z banku."],
     ],
     payNote: "Płatność odbywa się na zabezpieczonej stronie dostawcy. Nazwy i logo należą do ich właścicieli i nie oznaczają partnerstwa.",
+    ck: ["Cookies są domyślnie włączone. Jedno cookie pozwala rozpoznać Cię przy powrocie i zobaczyć, z jakiego linku lub reklamy przyszedłeś. Nic nie trafia do sieci reklamowych. Tutaj możesz je wyłączyć.", "Zezwól", "Wyłącz", "Co zapisujemy", "Cookie sv_c (1 rok): zapamiętuje Twoją odpowiedź. Cookie sv_a (13 miesięcy): losowy numer odwiedzającego, ile razy wchodziłeś i z jakiego linku lub reklamy przyszedłeś po raz pierwszy. Tak czy inaczej widzimy Twój kraj (z adresu sieciowego, którego nie przechowujemy), typ urządzenia i rozmiar ekranu. Nic nie trafia do sieci reklamowych. Przeglądarki wysyłające sygnał „Global Privacy Control” w ogóle nie dostają cookie.", "Cookies"],
     servKick: "Usługi", servH2: "Nie tylko aplikacje.",
     servLede: "Konsulting, audyt i automatyzacja księgowości dla małych firm.",
     serv: [
@@ -437,10 +420,11 @@ export const EXTRA = {
     pay: [
       ["Carteras", "Paga desde el móvil con un toque."],
       ["Tarjetas en todo el mundo", "Tarjetas internacionales y monederos electrónicos."],
-      ["Adquirentes ucranianos", "Tarjetas en grivnas, recibos y estado del pago."],
+      ["Pasarelas de pago ucranianas", "Tarjetas en grivnas, recibos y estado del pago."],
       ["API bancarias", "Cuentas, extractos y estado del pago directamente del banco."],
     ],
     payNote: "El pago se realiza en la página segura del propio proveedor. Los nombres y logotipos pertenecen a sus titulares y no implican una alianza.",
+    ck: ["Las cookies están activadas por defecto. Una cookie nos permite reconocerte cuando vuelves y ver qué enlace o anuncio te trajo. No se envía nada a redes publicitarias. Aquí puedes desactivarla.", "Permitir", "Desactivar", "Qué se guarda", "Cookie sv_c (1 año): recuerda tu respuesta aquí. Cookie sv_a (13 meses): un número de visitante aleatorio, cuántas veces has venido y el primer enlace o anuncio por el que llegaste. En cualquier caso vemos tu país (a partir de la dirección de red, que no guardamos), el tipo de dispositivo y el tamaño de pantalla. Nada se comparte con redes publicitarias. Los navegadores que envían la señal «Global Privacy Control» no reciben ninguna cookie.", "Cookies"],
     servKick: "Servicios", servH2: "Más que apps.",
     servLede: "Consultoría, auditoría y automatización contable para pequeñas empresas.",
     serv: [
@@ -457,10 +441,11 @@ export const EXTRA = {
     pay: [
       ["Wallet", "Paga dal telefono con un tocco."],
       ["Carte nel mondo", "Carte internazionali e portafogli elettronici."],
-      ["Acquiring ucraino", "Carte in grivne, ricevute e stato del pagamento."],
+      ["Gateway di pagamento ucraini", "Carte in grivne, ricevute e stato del pagamento."],
       ["API bancarie", "Conti, estratti e stato del pagamento direttamente dalla banca."],
     ],
     payNote: "Il pagamento avviene sulla pagina sicura del fornitore. Nomi e loghi appartengono ai rispettivi titolari e non indicano una partnership.",
+    ck: ["I cookie sono attivi per impostazione predefinita. Un cookie ci permette di riconoscerti al ritorno e di vedere quale link o annuncio ti ha portato. Non inviamo nulla alle reti pubblicitarie. Qui puoi disattivarlo.", "Consenti", "Disattiva", "Cosa viene salvato", "Cookie sv_c (1 anno): ricorda la tua risposta qui. Cookie sv_a (13 mesi): un numero di visitatore casuale, quante volte sei tornato e il primo link o annuncio da cui sei arrivato. In ogni caso vediamo il tuo paese (dall’indirizzo di rete, che non conserviamo), il tipo di dispositivo e la dimensione dello schermo. Nulla viene condiviso con reti pubblicitarie. I browser che inviano il segnale «Global Privacy Control» non ricevono alcun cookie.", "Cookie"],
     servKick: "Servizi", servH2: "Non solo app.",
     servLede: "Consulenza, audit e automazione contabile per le piccole imprese.",
     serv: [
@@ -477,10 +462,11 @@ export const EXTRA = {
     pay: [
       ["Portefeuilles", "Payez depuis le téléphone en un geste."],
       ["Cartes dans le monde", "Cartes internationales et portefeuilles électroniques."],
-      ["Acquéreurs ukrainiens", "Cartes en hryvnias, reçus et statut du paiement."],
+      ["Passerelles de paiement ukrainiennes", "Cartes en hryvnias, reçus et statut du paiement."],
       ["API bancaires", "Comptes, relevés et statut du paiement directement depuis la banque."],
     ],
     payNote: "Le paiement se fait sur la page sécurisée du prestataire. Les noms et logos appartiennent à leurs propriétaires et n’impliquent aucun partenariat.",
+    ck: ["Les cookies sont activés par défaut. Un cookie nous permet de vous reconnaître à votre retour et de voir quel lien ou quelle publicité vous a amené. Rien n’est envoyé aux régies publicitaires. Vous pouvez le désactiver ici.", "Autoriser", "Désactiver", "Ce qui est enregistré", "Cookie sv_c (1 an) : retient votre réponse ici. Cookie sv_a (13 mois) : un numéro de visiteur aléatoire, le nombre de vos visites et le premier lien ou la première publicité d’où vous venez. Dans tous les cas nous voyons votre pays (d’après l’adresse réseau, que nous ne conservons pas), le type d’appareil et la taille d’écran. Rien n’est partagé avec des régies publicitaires. Les navigateurs qui envoient le signal « Global Privacy Control » ne reçoivent aucun cookie.", "Cookies"],
     servKick: "Services", servH2: "Plus que des apps.",
     servLede: "Conseil, audit et automatisation comptable pour les petites entreprises.",
     serv: [
@@ -497,10 +483,11 @@ export const EXTRA = {
     pay: [
       ["Novčanici", "Plaćanje telefonom jednim dodirom."],
       ["Kartice u svetu", "Međunarodne kartice i elektronski novčanici."],
-      ["Ukrajinski akvajreri", "Kartice u hrivnama, računi i status plaćanja."],
+      ["Ukrajinski platni procesori", "Kartice u hrivnama, računi i status plaćanja."],
       ["Bankarski API-ji", "Računi, izvodi i status plaćanja direktno iz banke."],
     ],
     payNote: "Plaćanje ide preko zaštićene stranice samog provajdera. Nazivi i logotipi pripadaju svojim vlasnicima i ne znače partnerstvo.",
+    ck: ["Kolačići su podrazumevano uključeni. Jedan kolačić nam omogućava da vas prepoznamo kad se vratite i vidimo koji vas je link ili reklama doveo. Ništa se ne šalje reklamnim mrežama. Ovde ga možete isključiti.", "Dozvoli", "Isključi", "Šta se čuva", "Kolačić sv_c (1 godina): pamti vaš odgovor ovde. Kolačić sv_a (13 meseci): nasumičan broj posetioca, koliko puta ste došli i prvi link ili reklama sa koje ste stigli. U svakom slučaju vidimo vašu državu (iz mrežne adrese koju ne čuvamo), tip uređaja i veličinu ekrana. Ništa se ne deli sa reklamnim mrežama. Pregledači koji šalju signal „Global Privacy Control“ uopšte ne dobijaju kolačić.", "Kolačići"],
     servKick: "Usluge", servH2: "Ne samo aplikacije.",
     servLede: "Konsalting, audit i automatizacija knjigovodstva za mala preduzeća.",
     serv: [
@@ -517,10 +504,11 @@ export const EXTRA = {
     pay: [
       ["Peněženky", "Platba z telefonu jedním dotykem."],
       ["Karty po celém světě", "Mezinárodní karty a elektronické peněženky."],
-      ["Ukrajinské akceptace", "Karty v hřivnách, doklady a stav platby."],
+      ["Ukrajinské platební brány", "Karty v hřivnách, doklady a stav platby."],
       ["Bankovní API", "Účty, výpisy a stav platby přímo z banky."],
     ],
     payNote: "Platba probíhá na zabezpečené stránce samotného poskytovatele. Názvy a loga patří jejich majitelům a neznamenají partnerství.",
+    ck: ["Cookies jsou ve výchozím nastavení zapnuté. Jedna cookie nám umožní poznat vás při návratu a zjistit, který odkaz nebo reklama vás přivedla. Nic se neposílá reklamním sítím. Zde ji můžete vypnout.", "Povolit", "Vypnout", "Co se ukládá", "Cookie sv_c (1 rok): pamatuje si vaši odpověď. Cookie sv_a (13 měsíců): náhodné číslo návštěvníka, kolikrát jste přišli a první odkaz nebo reklama, odkud jste přišli. V každém případě vidíme vaši zemi (ze síťové adresy, kterou neukládáme), typ zařízení a velikost obrazovky. Nic se nesdílí s reklamními sítěmi. Prohlížeče, které posílají signál „Global Privacy Control“, nedostanou žádnou cookie.", "Cookies"],
     servKick: "Služby", servH2: "Nejen aplikace.",
     servLede: "Konzultace, audit a automatizace účetnictví pro malé firmy.",
     serv: [
@@ -537,10 +525,11 @@ export const EXTRA = {
     pay: [
       ["Portofele", "Plătiți de pe telefon dintr-o atingere."],
       ["Carduri în lume", "Carduri internaționale și portofele electronice."],
-      ["Acquiring ucrainean", "Carduri în grivne, chitanțe și starea plății."],
+      ["Procesatori de plăți din Ucraina", "Carduri în grivne, chitanțe și starea plății."],
       ["API-uri bancare", "Conturi, extrase și starea plății direct de la bancă."],
     ],
     payNote: "Plata se face pe pagina securizată a furnizorului. Numele și siglele aparțin proprietarilor lor și nu înseamnă un parteneriat.",
+    ck: ["Cookie-urile sunt activate implicit. Un cookie ne ajută să vă recunoaștem la întoarcere și să vedem ce link sau reclamă v-a adus. Nimic nu se trimite rețelelor de publicitate. Îl puteți dezactiva aici.", "Permit", "Dezactivează", "Ce se păstrează", "Cookie sv_c (1 an): ține minte răspunsul dumneavoastră aici. Cookie sv_a (13 luni): un număr aleatoriu de vizitator, de câte ori ați venit și primul link sau prima reclamă de la care ați venit. În orice caz vedem țara dumneavoastră (din adresa de rețea, pe care nu o păstrăm), tipul dispozitivului și dimensiunea ecranului. Nimic nu se partajează cu rețele de publicitate. Browserele care trimit semnalul „Global Privacy Control” nu primesc niciun cookie.", "Cookie-uri"],
     servKick: "Servicii", servH2: "Nu doar aplicații.",
     servLede: "Consultanță, audit și automatizarea contabilității pentru firme mici.",
     serv: [
@@ -557,10 +546,11 @@ export const EXTRA = {
     pay: [
       ["Портфейли", "Плащане от телефона с едно докосване."],
       ["Карти по света", "Международни карти и електронни портфейли."],
-      ["Украински еквайринг", "Карти в гривни, разписки и статус на плащането."],
+      ["Украински платежни системи", "Карти в гривни, разписки и статус на плащането."],
       ["Банкови API", "Сметки, извлечения и статус на плащането директно от банката."],
     ],
     payNote: "Плащането минава през защитената страница на самия доставчик. Имената и логата принадлежат на техните собственици и не означават партньорство.",
+    ck: ["Бисквитките са включени по подразбиране. Една бисквитка ни помага да ви разпознаем при връщане и да видим кой линк или реклама ви е довел. Нищо не се изпраща на рекламни мрежи. Тук можете да я изключите.", "Разреши", "Изключи", "Какво се запазва", "Бисквитка sv_c (1 година): помни отговора ви тук. Бисквитка sv_a (13 месеца): случаен номер на посетител, колко пъти сте идвали и първият линк или реклама, от които сте дошли. Във всеки случай виждаме вашата държава (по мрежовия адрес, който не съхраняваме), типа устройство и размера на екрана. Нищо не се споделя с рекламни мрежи. Браузърите със сигнал „Global Privacy Control“ изобщо не получават бисквитка.", "Бисквитки"],
     servKick: "Услуги", servH2: "Не само приложения.",
     servLede: "Консултации, одит и автоматизация на счетоводството за малкия бизнес.",
     serv: [
@@ -577,10 +567,11 @@ export const EXTRA = {
     pay: [
       ["Carteiras", "Pague com o telemóvel num só toque."],
       ["Cartões no mundo", "Cartões internacionais e carteiras eletrónicas."],
-      ["Adquirência ucraniana", "Cartões em hryvnias, recibos e estado do pagamento."],
+      ["Gateways de pagamento ucranianos", "Cartões em hryvnias, recibos e estado do pagamento."],
       ["APIs bancárias", "Contas, extratos e estado do pagamento diretamente do banco."],
     ],
     payNote: "O pagamento é feito na página segura do próprio fornecedor. Os nomes e logótipos pertencem aos respetivos titulares e não implicam parceria.",
+    ck: ["Os cookies estão ativos por predefinição. Um cookie permite-nos reconhecê-lo quando voltar e ver que ligação ou anúncio o trouxe. Nada é enviado a redes de publicidade. Aqui pode desativá-lo.", "Permitir", "Desativar", "O que é guardado", "Cookie sv_c (1 ano): lembra-se da sua resposta aqui. Cookie sv_a (13 meses): um número de visitante aleatório, quantas vezes veio e a primeira ligação ou anúncio por onde chegou. Em qualquer caso vemos o seu país (a partir do endereço de rede, que não guardamos), o tipo de dispositivo e o tamanho do ecrã. Nada é partilhado com redes de publicidade. Os navegadores que enviam o sinal «Global Privacy Control» não recebem qualquer cookie.", "Cookies"],
     servKick: "Serviços", servH2: "Mais do que aplicações.",
     servLede: "Consultoria, auditoria e automação contabilística para pequenas empresas.",
     serv: [
@@ -597,10 +588,11 @@ export const EXTRA = {
     pay: [
       ["Wallets", "Betalen met de telefoon met één tik."],
       ["Kaarten wereldwijd", "Internationale kaarten en digitale portemonnees."],
-      ["Oekraïense acquiring", "Kaarten in hryvnia, bonnen en betalingsstatus."],
+      ["Oekraïense betaalproviders", "Kaarten in hryvnia, bonnen en betalingsstatus."],
       ["Bank-API’s", "Rekeningen, afschriften en betalingsstatus rechtstreeks van de bank."],
     ],
     payNote: "De betaling verloopt via de beveiligde pagina van de aanbieder zelf. Namen en logo’s zijn eigendom van hun bezitters en betekenen geen partnerschap.",
+    ck: ["Cookies staan standaard aan. Eén cookie laat ons u herkennen bij terugkeer en zien welke link of advertentie u bracht. Er gaat niets naar advertentienetwerken. Hier kunt u het uitzetten.", "Toestaan", "Uitzetten", "Wat wordt opgeslagen", "Cookie sv_c (1 jaar): onthoudt uw antwoord hier. Cookie sv_a (13 maanden): een willekeurig bezoekersnummer, hoe vaak u kwam en de eerste link of advertentie waarvandaan u kwam. In elk geval zien we uw land (uit het netwerkadres, dat we niet bewaren), apparaattype en schermgrootte. Er wordt niets gedeeld met advertentienetwerken. Browsers die het signaal „Global Privacy Control” sturen, krijgen helemaal geen cookie.", "Cookies"],
     servKick: "Diensten", servH2: "Meer dan apps.",
     servLede: "Advies, audit en boekhoudautomatisering voor kleine bedrijven.",
     serv: [
@@ -621,6 +613,7 @@ export const EXTRA = {
       ["Banka API’leri", "Hesaplar, ekstreler ve ödeme durumu doğrudan bankadan."],
     ],
     payNote: "Ödeme, sağlayıcının kendi güvenli sayfasında gerçekleşir. Adlar ve logolar sahiplerine aittir; ortaklık anlamına gelmez.",
+    ck: ["Çerezler varsayılan olarak açıktır. Bir çerez, döndüğünüzde sizi tanımamıza ve sizi hangi bağlantının ya da reklamın getirdiğini görmemize yardımcı olur. Reklam ağlarına hiçbir şey gönderilmez. Buradan kapatabilirsiniz.", "İzin ver", "Kapat", "Neler saklanır", "sv_c çerezi (1 yıl): buradaki yanıtınızı hatırlar. sv_a çerezi (13 ay): rastgele bir ziyaretçi numarası, kaç kez geldiğiniz ve ilk geldiğiniz bağlantı ya da reklam. Her durumda ülkenizi (saklamadığımız ağ adresinden), cihaz türünü ve ekran boyutunu görürüz. Reklam ağlarıyla hiçbir şey paylaşılmaz. „Global Privacy Control” sinyali gönderen tarayıcılara hiç çerez verilmez.", "Çerezler"],
     servKick: "Hizmetler", servH2: "Sadece uygulama değil.",
     servLede: "Küçük işletmeler için danışmanlık, denetim ve muhasebe otomasyonu.",
     serv: [

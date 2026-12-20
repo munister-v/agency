@@ -4,15 +4,15 @@
 import { NEW_LANGS, EXTRA } from "./strings-more.mjs";
 const NB = "\u202f"; // narrow no-break space (French punctuation)
 
-export const LANGS = ["en", "uk", "de", "pl", "es", "it", "fr", "sr", "cs", "ro", "bg", "pt", "nl", "tr"];
+export const LANGS = ["en", "de", "pl", "es", "it", "fr", "sr", "cs", "ro", "bg", "pt", "nl", "tr"];
 
 export const NAMES = {
-  en: "English", uk: "Українська", de: "Deutsch", pl: "Polski", es: "Español", it: "Italiano", fr: "Français",
+  en: "English", de: "Deutsch", pl: "Polski", es: "Español", it: "Italiano", fr: "Français",
   sr: "Srpski", cs: "Čeština", ro: "Română", bg: "Български", pt: "Português", nl: "Nederlands", tr: "Türkçe",
 };
 
 export const LOCALE = {
-  en: "en_US", uk: "uk_UA", de: "de_DE", pl: "pl_PL", es: "es_ES", it: "it_IT", fr: "fr_FR",
+  en: "en_US", de: "de_DE", pl: "pl_PL", es: "es_ES", it: "it_IT", fr: "fr_FR",
   sr: "sr_RS", cs: "cs_CZ", ro: "ro_RO", bg: "bg_BG", pt: "pt_PT", nl: "nl_NL", tr: "tr_TR",
 };
 
@@ -74,55 +74,6 @@ const BASE = {
     ok: "Sent. We reply within one working day.",
     err: "Not sent. Please write to munister@outlook.com",
     orWrite: "Or write to",
-  },
-
-  uk: {
-    title: "Munister Agency · Застосунки для iOS та Android для бізнесу, від 300 €",
-    desc: "Застосунки для iOS та Android для кав’ярень, магазинів, клінік, шкіл і студій: розробка й публікація в App Store і Google Play. Від 300 €, ціну фіксуємо наперед.",
-    skip: "До змісту", langLabel: "Мова",
-    h1: "Застосунки для iOS та Android. Від 300 €.",
-    coverLede: "Для кав’ярень, магазинів, клінік, шкіл і студій.",
-    by: "Одна команда від першої розмови до App Store.",
-    getPrice: "Дізнатися ціну", ourApps: "Наші застосунки",
-    priceKick: "Ціна", priceH2: "300 € за цілий застосунок.",
-    priceLede: "Ваш бренд і зміст, опубліковані під вашим ім’ям.",
-    facts: [
-      ["У ціні", "Робочий застосунок з вашим логотипом і кольорами, до п’яти екранів."],
-      ["На вибір", "Каталог або меню, запис, контакти й мапа, новини, картка лояльності."],
-      ["Магазини", "Публікуємо в App Store або Google Play. Збір магазину сплачується Apple (99 $ на рік) або Google (25 $ один раз)."],
-      ["Терміни", "Від одного до двох тижнів до першої версії."],
-      ["Більше", "Обидві платформи, акаунти, оплата, адмінка чи зв’язок із CRM: оцінюємо до початку."],
-      ["Також", "Сайти, автоматизація та функції ШІ."],
-    ],
-    priceNote: "Ціну фіксуємо до початку роботи.",
-    from: "від", num: "300 €", priceCap: "iOS або Android",
-    workKick: "Наші застосунки", workH2: "Уже в App Store.",
-    workLede: "Шість наших: від ювелірного дому до міста.",
-    apps: {
-      mist: ["Прикраси", "Колекції, консультації та клуб для клієнтів."],
-      teached: ["Освіта", "Уроки, дошки й домашні завдання для мовної школи."],
-      irpin: ["Місто", "Транспорт, укриття, послуги й мапа міста."],
-      cassiopeia: ["Культура", "Виставки світу на одній мапі."],
-      teleepris: ["Месенджер", "Зашифровані чати й дзвінки."],
-      epris: ["Медіа", "Журнал про мистецтво, який можна читати офлайн."],
-    },
-    store: "App Store",
-    howKick: "Як це відбувається", howH2: "Три кроки.",
-    steps: [
-      ["Ви пишете", "Кілька рядків про бізнес і про те, що має вміти застосунок."],
-      ["Ми рахуємо", "Обсяг, ціна й терміни протягом робочого дня."],
-      ["Ви отримуєте застосунок", "Тестові збірки на вашому телефоні, потім магазини."],
-    ],
-    teamKick: "Команда", roleV: "Продукт і розробка", roleE: "ML і дані",
-    briefH2: "Розкажіть про ваш застосунок.",
-    briefNote: "Кожне повідомлення читаємо самі.",
-    platform: "Платформа", both: "Обидві",
-    what: "Що він має робити?", whatPh: "Меню кав’ярні із замовленням на виніс",
-    contact: "Email або телефон",
-    send: "Надіслати", sending: "Надсилаємо…",
-    ok: "Надіслано. Відповімо протягом робочого дня.",
-    err: "Не вдалося надіслати. Напишіть на munister@outlook.com",
-    orWrite: "Або пишіть на",
   },
 
   de: {

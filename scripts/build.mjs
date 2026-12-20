@@ -1,10 +1,13 @@
 // Builds agency.munister.com: one page per language from scripts/strings.mjs.
 //   node scripts/build.mjs
-// Writes index.html (English) and one folder per other language (uk/, de/, ... tr/) with index.html, plus sitemap.xml.
+// Writes index.html (English) and one folder per other language (de/, pl/, ... tr/) with index.html, plus sitemap.xml.
 import { writeFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, NAMES, LOCALE, APPS, T } from "./strings.mjs";
+
+// Serbian is written in Latin script here: say so in hreflang and lang
+const HL = (x) => (x === "sr" ? "sr-Latn" : x);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://agency.munister.com";
@@ -29,13 +32,13 @@ const PAY = {
 };
 const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal"], ["liqpay", "wayforpay", "fondy"], ["monobank", "privatbank"]];
 // browser languages we send to a close relative we have a page for
-const NEAR = { ru: "uk", be: "uk", sk: "cs", hr: "sr", bs: "sr", me: "sr", mo: "ro", mk: "bg", ca: "es", gl: "pt" };
+const NEAR = { sk: "cs", hr: "sr", bs: "sr", me: "sr", mo: "ro", mk: "bg", ca: "es", gl: "pt" };
 const path = (l) => (l === "en" ? "/" : `/${l}/`);
 
 function page(l) {
   const t = T[l];
   const url = SITE + path(l);
-  const alt = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${SITE}${path(x)}">`).join("\n") +
+  const alt = LANGS.map((x) => `<link rel="alternate" hreflang="${HL(x)}" href="${SITE}${path(x)}">`).join("\n") +
     `\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
   const ld = {
     "@context": "https://schema.org",
@@ -44,7 +47,7 @@ function page(l) {
     url,
     description: t.desc,
     email: MAIL,
-    inLanguage: l,
+    inLanguage: HL(l),
     areaServed: ["EU", "UA", "US"],
     makesOffer: [
       {
@@ -56,13 +59,13 @@ function page(l) {
     ],
   };
   const langMenu = LANGS.map((x) =>
-    `<li><a href="${path(x)}" hreflang="${x}" lang="${x}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${NAMES[x]}<span>${x.toUpperCase()}</span></a></li>`).join("");
+    `<li><a href="${path(x)}" hreflang="${HL(x)}" lang="${HL(x)}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${NAMES[x]}<span>${x.toUpperCase()}</span></a></li>`).join("");
   const langFoot = LANGS.map((x) =>
-    `<a href="${path(x)}" hreflang="${x}" lang="${x}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${x.toUpperCase()}</a>`).join("");
+    `<a href="${path(x)}" hreflang="${HL(x)}" lang="${HL(x)}" data-lang="${x}"${x === l ? ' aria-current="page"' : ""}>${x.toUpperCase()}</a>`).join("");
   const facts = t.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
   const apps = APPS.map((a) => {
     const [k, line] = t.apps[a.id];
-    return `<li class="app app--${a.id}"><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}.webp?v=1" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st"><img src="/img/app-store.svg" alt="${esc(t.store)}" width="120" height="40" loading="lazy" decoding="async"></span></a></li>`;
+    return `<li class="app app--${a.id}"><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}-380.webp?v=5" srcset="/img/${a.id}-380.webp?v=5 380w, /img/${a.id}-560.webp?v=5 560w, /img/${a.id}.webp?v=5 760w" sizes="(max-width:640px) 70vw, (max-width:1100px) 34vw, 380px" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st"><img src="/img/app-store.svg" alt="${esc(t.store)}" width="120" height="40" loading="lazy" decoding="async"></span></a></li>`;
   }).join("");
   const chip = (id) => {
     const c = PAY[id];
@@ -78,7 +81,7 @@ function page(l) {
   const pick = l === "en" ? `<script>(function(){try{if(localStorage.getItem("lang")||location.search)return;var L=${JSON.stringify(LANGS.filter((x) => x !== "en"))},M=${JSON.stringify(NEAR)},n=(navigator.languages||[navigator.language||""]);for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(c==="en")return;c=M[c]||c;if(L.indexOf(c)>-1){try{sessionStorage.setItem("svref",document.referrer)}catch(e){}location.replace("/"+c+"/"+location.hash);return}}}catch(e){}})();</script>\n` : "";
 
   return `<!DOCTYPE html>
-<html lang="${l}" prefix="og: https://ogp.me/ns#">
+<html lang="${HL(l)}" prefix="og: https://ogp.me/ns#">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -104,7 +107,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="/manifest.json">
-<link rel="preload" href="/fonts/cousine-400-${l === "uk" || l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cousine-400-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${v("site.css")}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/sv.js?v=${v("sv.js")}" data-site="agency" data-endpoint="${SV}" defer></script>
@@ -131,11 +134,11 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   </div>
   <div class="pg plate dark"><figure>
     <div class="screens fan" aria-hidden="false">
-      <img class="f f1" src="/img/cassiopeia.webp?v=1" alt="Cassiopeia" width="760" height="1526" decoding="async">
-      <img class="f f2" src="/img/epris.webp?v=1" alt="EPRIS Journal" width="760" height="1526" decoding="async">
-      <img class="f f3" src="/img/irpin.webp?v=1" alt="Irpin City" width="760" height="1526" fetchpriority="high" decoding="async">
-      <img class="f f4" src="/img/mist.webp?v=1" alt="MIST Diamond" width="760" height="1526" decoding="async">
-      <img class="f f5" src="/img/teached.webp?v=1" alt="TeachEd" width="760" height="1526" decoding="async">
+      <img class="f f1" src="/img/cassiopeia-560.webp?v=5" srcset="/img/cassiopeia-380.webp?v=5 380w, /img/cassiopeia-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="Cassiopeia" width="760" height="1526" decoding="async">
+      <img class="f f2" src="/img/epris-560.webp?v=5" srcset="/img/epris-380.webp?v=5 380w, /img/epris-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="EPRIS Journal" width="760" height="1526" decoding="async">
+      <img class="f f3" src="/img/irpin-560.webp?v=5" srcset="/img/irpin-560.webp?v=5 560w, /img/irpin.webp?v=5 760w" sizes="(max-width:760px) 70vw, 400px" alt="Irpin City" width="760" height="1526" fetchpriority="high" decoding="async">
+      <img class="f f4" src="/img/mist-560.webp?v=5" srcset="/img/mist-380.webp?v=5 380w, /img/mist-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="MIST Diamond" width="760" height="1526" decoding="async">
+      <img class="f f5" src="/img/teached-560.webp?v=5" srcset="/img/teached-380.webp?v=5 380w, /img/teached-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="TeachEd" width="760" height="1526" decoding="async">
     </div>
     <figcaption>Irpin City · EPRIS Journal · MIST Diamond</figcaption>
   </figure></div>
@@ -188,8 +191,8 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   <div class="pg team pale">
     <p class="kick">${esc(t.teamKick)}</p>
     <ul class="people">
-      <li><img src="/avatars/viacheslav-munister.webp?v=2" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
-      <li><img src="/avatars/edward-nesterov.webp?v=2" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
+      <li><img src="/avatars/viacheslav-munister.webp?v=5" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
+      <li><img src="/avatars/edward-nesterov.webp?v=5" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
     </ul>
   </div>
 </section>
@@ -218,13 +221,18 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
     </form>
   </div>
   <footer class="fo">
-    <span>© ${new Date().getFullYear()} Munister Agency</span>
+    <span>© ${new Date().getFullYear()} Munister Agency · <button type="button" class="fo-ck" data-ck-open>${esc(t.ck[5])}</button> · <a href="https://db-ip.com" target="_blank" rel="noopener">IP geolocation by DB-IP</a></span>
     <nav aria-label="${esc(t.langLabel)}">${langFoot}</nav>
     <span><a href="mailto:${MAIL}">${MAIL}</a> · <a href="https://instagram.com/munister.agency" target="_blank" rel="noopener">Instagram</a></span>
   </footer>
 </section>
 
 </main>
+<div class="ck" id="ck" role="region" aria-label="${esc(t.ck[5])}" hidden>
+  <p>${esc(t.ck[0])} <button type="button" class="ck-more" aria-expanded="false" aria-controls="ck-d">${esc(t.ck[3])}</button></p>
+  <p class="ck-d" id="ck-d" hidden>${esc(t.ck[4])}</p>
+  <div class="ck-go"><button type="button" class="bt bt--solid" data-ck="yes">${esc(t.ck[1])}</button><button type="button" class="bt bt--solid" data-ck="no">${esc(t.ck[2])}</button></div>
+</div>
 <noscript><img src="${SV}/p.gif?s=agency&amp;p=${encodeURIComponent(path(l))}" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>
 </body>
 </html>
@@ -241,9 +249,18 @@ const today = new Date().toISOString().slice(0, 10);
 const urls = LANGS.map((l) => `  <url>
     <loc>${SITE}${path(l)}</loc>
     <lastmod>${today}</lastmod>
-${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${path(x)}"/>`).join("\n")}
+${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${HL(x)}" href="${SITE}${path(x)}"/>`).join("\n")}
     <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>
   </url>`).join("\n");
+// The Ukrainian page is gone; old links to /uk/ go to the English page
+mkdirSync(join(ROOT, "uk"), { recursive: true });
+writeFileSync(join(ROOT, "uk", "index.html"), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Munister Agency</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/">
+<meta http-equiv="refresh" content="0; url=/"><script>location.replace("/"+location.hash)</script></head>
+<body><a href="/">Munister Agency</a></body></html>
+`);
+
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
