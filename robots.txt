@@ -1,5 +1,5 @@
-# agency.munister.com.ua
+# agency.munister.com
 User-agent: *
 Allow: /
 
-Sitemap: https://agency.munister.com.ua/sitemap.xml
+Sitemap: https://agency.munister.com/sitemap.xml
