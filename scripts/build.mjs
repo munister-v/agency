@@ -215,7 +215,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   <div class="pg team pale">
     <p class="kick">${esc(t.teamKick)}</p>
     <ul class="people">
-      <li><img src="/avatars/viacheslav-munister.webp?v=5" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p></li>
+      <li><img src="/avatars/viacheslav-munister.webp?v=5" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Viacheslav Munister</h3><p>${esc(t.roleV)}</p><p><a class="site" href="https://munister.com" target="_blank" rel="me noopener" data-sv="team:munister.com">munister.com</a></p></li>
       <li><img src="/avatars/edward-nesterov.webp?v=5" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Edward Nesterov</h3><p>${esc(t.roleE)}</p></li>
     </ul>
   </div>

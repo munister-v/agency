@@ -141,7 +141,7 @@ h2{font-size:2rem;font-size:clamp(2rem,3.7vw,3.5rem);line-height:1.08;letter-spa
 .team .kick{margin:0}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:14px;gap:clamp(14px,2vw,28px)}
 .people li{display:flex;flex-direction:column;align-items:flex-start}
-.people img{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:4px}
+.people img{width:100%;max-width:260px;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%}
 .people h3{margin-top:14px;font-size:18px;font-size:clamp(18px,1.5vw,21px);line-height:1.25;letter-spacing:-.02em}
 .people p{font-size:14px;color:var(--soft)}
 
@@ -374,3 +374,6 @@ html{scroll-padding-top:var(--bar)}
 }
 .nocq .screens img{max-height:100%}
 picture{display:contents}
+.people p+p{margin-top:2px}
+.people a.site{color:var(--blue);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}
+.people a.site:hover{color:var(--ink)}
