@@ -375,3 +375,21 @@ picture{display:contents}
 
 /* the language list names every alphabet; set it in the system font so the page does not fetch two more web fonts for it */
 .lang ul,.lang summary{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+
+/* Phones: a "Get a price" button at the bottom once the first one has scrolled away; fingers get room in the footer */
+.dock{display:none}
+@media (max-width:760px){
+  .dock{position:fixed;z-index:55;left:12px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
+  .dock[hidden]{display:none}
+  .dock:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  @media (prefers-reduced-motion:no-preference){.dock:not([hidden]){animation:dockin .35s cubic-bezier(.16,1,.3,1) both}}
+  .form .send .bt{flex:1 1 100%;min-height:52px}
+  .fo{gap:8px;font-size:14px}
+  .fo nav{gap:0 2px;margin:0 -10px}
+  .fo nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px}
+  .fo span{line-height:2.4}
+  .fo span a,.fo-ck{display:inline-block;padding:10px 0}
+  .back .mail{padding:10px 0 2px}
+  .people .site{display:inline-block;padding:12px 0 2px}
+}
+@keyframes dockin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}

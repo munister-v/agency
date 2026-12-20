@@ -47,6 +47,32 @@
     addEventListener("load", measureBoxes);
   }
 
+  // Phones: once the first "Get a price" has scrolled away, the same button waits at the bottom of the screen.
+  // It steps aside while another such button or the brief is on screen, while the cookie note is open and while the keyboard is up.
+  var dock = document.getElementById("dock"), brief = document.getElementById("brief"), coverGo = document.querySelector(".cover .go");
+  if (dock && brief && coverGo && window.IntersectionObserver && window.matchMedia) {
+    var phone = matchMedia("(max-width:760px)"), ckBox = document.getElementById("ck");
+    var past = false, atBrief = false, typing = false, inView = {};
+    var sync = function () {
+      var other = false; for (var k in inView) if (inView[k]) other = true;
+      var show = phone.matches && past && !atBrief && !other && !typing && !(ckBox && !ckBox.hidden);
+      if (show === !dock.hidden) return;
+      dock.hidden = !show;
+      document.documentElement.classList.toggle("has-dock", show);
+    };
+    new IntersectionObserver(function (es) { var e = es[0]; past = !e.isIntersecting && e.boundingClientRect.top < 0; sync(); }).observe(coverGo);
+    new IntersectionObserver(function (es) { atBrief = es[0].isIntersecting; sync(); }, { rootMargin: "0px 0px -15% 0px" }).observe(brief);
+    var ctas = document.querySelectorAll('main a.bt[href="#brief"]'), seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { inView[e.target.getAttribute("data-sv")] = e.isIntersecting; }); sync();
+    });
+    for (var ci = 0; ci < ctas.length; ci++) seen.observe(ctas[ci]);
+    if (ckBox && window.MutationObserver) new MutationObserver(sync).observe(ckBox, { attributes: true, attributeFilter: ["hidden"] });
+    document.addEventListener("focusin", function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { typing = true; sync(); } });
+    document.addEventListener("focusout", function () { typing = false; setTimeout(sync, 100); });
+    if (phone.addEventListener) phone.addEventListener("change", sync); else if (phone.addListener) phone.addListener(sync);
+    dock.addEventListener("click", function () { var t = document.getElementById("f-what"); if (t) setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }, 450); });
+  }
+
   // Brief: sent without leaving the page; without JavaScript the form posts on its own
   var f = document.getElementById("brief-form");
   if (!f) return;

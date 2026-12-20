@@ -258,7 +258,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
       <div><label for="f-what">${esc(t.what)}</label><textarea id="f-what" name="text" maxlength="2000" required placeholder="${esc(t.whatPh)}"></textarea></div>
       <div class="two">
         <div><label for="f-budget">${esc(fx.budget)}</label><select id="f-budget" name="budget">${BUDGETS.map((v, i) => `<option value="${i ? v : ""}">${esc(fx.b[i])}</option>`).join("")}</select></div>
-        <div><label for="f-when">${esc(fx.when)}</label><select id="f-when" name="timeline"><option value=""></option>${WHENS.map((v, i) => `<option value="${v}">${esc(fx.w[i])}</option>`).join("")}</select></div>
+        <div><label for="f-when">${esc(fx.when)}</label><select id="f-when" name="timeline"><option value="">${esc(fx.b[0])}</option>${WHENS.map((v, i) => `<option value="${v}">${esc(fx.w[i])}</option>`).join("")}</select></div>
       </div>
       <div><label for="f-contact">${esc(t.contact)}</label><input id="f-contact" type="text" name="contact" maxlength="200" required autocomplete="email"></div>
       <fieldset class="via">
@@ -277,6 +277,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 </section>
 
 </main>
+<a class="dock" id="dock" href="#brief" data-sv="cta:dock" hidden>${esc(t.getPrice)}</a>
 <div class="ck" id="ck" role="region" aria-label="${esc(t.ck[5])}" hidden>
   <p>${esc(t.ck[0])} <button type="button" class="ck-more" aria-expanded="false" aria-controls="ck-d">${esc(t.ck[3])}</button></p>
   <p class="ck-d" id="ck-d" hidden>${esc(t.ck[4])}</p>
