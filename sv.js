@@ -15,7 +15,7 @@
    cookie as part of the first touch), so every page and every brief is counted for that link.
    Other scripts can add an event: window.sv("lead", {platform: "ios"}),
    or, like Meta's fbq("track", "Lead"): window.sv.track("price_viewed", 300).
-   The server keeps these kinds: view, sec, click, out, form, lead, leave, consent, track, err. */
+   The server keeps these kinds: view, sec, click, out, form, lead, leave, consent, track, err, fp. */
 (function () {
   "use strict";
   // older browsers: the few things the code below leans on
@@ -146,6 +146,32 @@
   if (choice === "1") { var who = visitor(); for (var k in who) view[k] = who[k]; }
   send("view", view);
 
+  // Browser fingerprint: a short code worked out from device settings (screen, language, graphics, a few more).
+  // Computed when the page is idle and sent only while cookies are on; a visitor who turns cookies off, or whose browser
+  // sends the Global Privacy Control signal, is never fingerprinted. The server drops it after 90 days.
+  var imul = Math.imul || function (a, b) { var ah = (a >>> 16) & 0xffff, al = a & 0xffff, bh = (b >>> 16) & 0xffff, bl = b & 0xffff; return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0) | 0); };
+  function fingerprint() {
+    var n = navigator, parts = [n.userAgent, n.language, (n.languages || []).join(","), n.platform, screen.width + "x" + screen.height + "x" + screen.colorDepth,
+      devicePixelRatio, tz, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, (n.plugins || []).length];
+    try {
+      var c = document.createElement("canvas"); c.width = 220; c.height = 40;
+      var x = c.getContext("2d"); x.textBaseline = "top"; x.font = "16px Arial"; x.fillStyle = "#f60"; x.fillRect(10, 5, 80, 24);
+      x.fillStyle = "#069"; x.fillText("Munister \u00e9\u00fc\u4e2d 1.0", 4, 8); parts.push(c.toDataURL());
+    } catch (e) {}
+    try {
+      var g = document.createElement("canvas").getContext("webgl"), ext = g && g.getExtension("WEBGL_debug_renderer_info");
+      if (ext) parts.push(g.getParameter(ext.UNMASKED_VENDOR_WEBGL), g.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    } catch (e) {}
+    try { parts.push(matchMedia("(color-gamut:p3)").matches, matchMedia("(dynamic-range:high)").matches); } catch (e) {}
+    var str = parts.join("|"), h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = imul(h1 ^ ch, 2654435761); h2 = imul(h2 ^ ch, 1597334677); }
+    h1 = imul(h1 ^ (h1 >>> 16), 2246822507) ^ imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = imul(h2 ^ (h2 >>> 16), 2246822507) ^ imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ("0000000" + (h2 >>> 0).toString(16)).slice(-8) + ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
+  }
+  function sendPrint() { try { if (choice === "1") send("fp", { f: fingerprint() }); } catch (e) {} }
+  (window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 4000 }); } : function (f) { setTimeout(f, 2000); })(sendPrint);
+
   // the panel behind the footer link: cookies are on until the visitor turns them off
   var box = document.getElementById("ck");
   if (box) {
@@ -162,6 +188,7 @@
         setCookie("sv_c", "1", 365);
         var w = visitor();
         send("consent", { v: "yes", cid: w.cid, vn: w.vn, ft: w.ft });
+        setTimeout(sendPrint, 800); // after the server has the cookie id of this visit
       } else {
         setCookie("sv_c", "0", 365);
         delCookie("sv_a");
