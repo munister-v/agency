@@ -1,5 +1,10 @@
-/* Visit counter for Munister sites (server: munister-pulse on the VPS).
-   By default no cookies: the server tells visitors apart by a hash that changes every day.
+/* Visit counter for Munister sites (server: munister-pulse on the VPS). One file for every site: the original lives next to
+   the server (munister-pulse/sv.js), the sites carry copies of it.
+   With data-spa="1" (EPRIS) every change of address inside the page is a page of its own (history.pushState / replaceState /
+   back and forward), counted once, with the page title and the reading time of the page left.
+   Pages opened with ?preview= are not counted at all, and a page the browser loads ahead only when it is really opened.
+   data-cookies="0" turns the visitor cookie and the fingerprint off for the whole site: then the server tells visitors
+   apart by a hash that changes every day, and a cookie left from before is removed.
    Sends one view per page, the sections seen, clicks on marked buttons and outbound links,
    and on leaving how long the page was in front and how far it was scrolled.
 
@@ -32,13 +37,24 @@
   var me = document.currentScript || document.querySelector("script[data-endpoint][src*='sv.js']");
   if (!me || !me.getAttribute("data-endpoint") || window.sv) return;
   var EP = me.getAttribute("data-endpoint").replace(/\/$/, "") + "/e";
+  // data-site is the site id; data-hosts="daily.eprisjournal.com=daily,..." gives other hosts of the same build their own id
   var SITE = me.getAttribute("data-site") || location.hostname;
-  var pid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  (me.getAttribute("data-hosts") || "").split(",").forEach(function (x) { var kv = x.split("="); if (kv[0].trim() === location.hostname && kv[1]) SITE = kv[1].trim(); });
+  var SPA = me.getAttribute("data-spa") === "1";
+  // the new look of the journal lives under /new/…: it is the same page, so it is counted under its regular address
+  var here = function () { return location.pathname.replace(/^\/new(?=\/|$)/, "") || "/"; };
+  // data-cookie-domain="eprisjournal.com": one visitor cookie for every host of that domain (the journal and Daily),
+  // so a reader of both is one visitor with one fingerprint. Only on that domain: local copies keep their own.
+  var CDOM = (me.getAttribute("data-cookie-domain") || "").replace(/^\./, "");
+  if (CDOM && location.hostname !== CDOM && location.hostname.slice(-CDOM.length - 1) !== "." + CDOM) CDOM = "";
+  var newPid = function () { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
+  var pid = newPid();
   var active = 0, since = document.hidden ? 0 : Date.now(), depth = 0, seen = {}, n = 0, lastAct = Date.now();
+  var hand = 0; // 1 once a real hand touched the page (scripts that press buttons are not trusted events)
 
   function send(type, data) {
     if (++n > 200) return; // a runaway page must not flood the server
-    var body = JSON.stringify({ s: SITE, pid: pid, t: type, p: location.pathname, d: data || null });
+    var body = JSON.stringify({ s: SITE, pid: pid, t: type, p: here(), d: data || null });
     // sendBeacon survives the page closing; then fetch; then a plain XMLHttpRequest for old browsers
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) return; } catch (e) {}
     try {
@@ -57,13 +73,21 @@
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
     try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
   }
+  var tail = "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
   function setCookie(name, value, days) {
-    document.cookie = name + "=" + encodeURIComponent(value) + "; Max-Age=" + Math.round(days * 86400) + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    // the copy this host kept for itself before the cookie was shared by the whole domain goes, so only one is left
+    if (CDOM) document.cookie = name + "=; Max-Age=0" + tail;
+    document.cookie = name + "=" + encodeURIComponent(value) + "; Max-Age=" + Math.round(days * 86400) + tail + (CDOM ? "; Domain=" + CDOM : "");
   }
-  function delCookie(name) { document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
-  var gpc = !!navigator.globalPrivacyControl;
+  function delCookie(name) {
+    document.cookie = name + "=; Max-Age=0" + tail;
+    if (CDOM) document.cookie = name + "=; Max-Age=0" + tail + "; Domain=" + CDOM;
+  }
+  var gpc = !!navigator.globalPrivacyControl, never = me.getAttribute("data-cookies") === "0";
   var choice = getCookie("sv_c"); // "1" on, "0" off, "" never touched the panel: on
+  if (never) { choice = "0"; if (getCookie("sv_a")) delCookie("sv_a"); } else
   if (choice === "") choice = gpc ? "0" : "1"; // the browser already said no: set nothing
+  else if (CDOM && !never) setCookie("sv_c", choice, 365);
 
   // the view: where from, which language and screen
   var q = {
@@ -96,7 +120,7 @@
     try { a = JSON.parse(getCookie("sv_a")); } catch (e) {}
     if (!a || !/^[a-f0-9]{32}$/.test(a.i || "")) {
       var own = false; try { own = !!ref && new URL(ref).host === location.host; } catch (e) {}
-      a = { i: newId(), n: 0, f: { r: own ? "" : ref.slice(0, 200), u: utm, p: location.pathname.slice(0, 100), c: cmp } };
+      a = { i: newId(), n: 0, f: { r: own ? "" : ref.slice(0, 200), u: utm, p: here().slice(0, 100), c: cmp } };
     }
     var fresh;
     try { fresh = !sessionStorage.getItem("sv_s"); sessionStorage.setItem("sv_s", "1"); } catch (e) { fresh = !a.l || now - a.l > 30 * 60e3; }
@@ -127,7 +151,7 @@
   function watchPerf(type, fn, extra) {
     try { var o = { type: type, buffered: true }; for (var k in extra) o[k] = extra[k]; new PerformanceObserver(function (l) { fn(l.getEntries()); }).observe(o); } catch (e) {}
   }
-  watchPerf("largest-contentful-paint", function (es) { var x = es[es.length - 1]; if (x) lcp = Math.round(x.startTime); });
+  watchPerf("largest-contentful-paint", function (es) { var x = es[es.length - 1]; if (x && !pageNo) lcp = Math.round(x.startTime); }); // only the page the browser loaded: after an in-app move the clock still runs from the first load, so the number would be the time since then
   watchPerf("layout-shift", function (es) { es.forEach(function (x) { if (!x.hadRecentInput) cls += x.value; }); });
   watchPerf("event", function (es) { es.forEach(function (x) { if (x.duration > inp) inp = x.duration; }); }, { durationThreshold: 40 });
   // the phone got the PNG pictures: the browser has no WebP
@@ -136,15 +160,40 @@
     if (im && /\.png/.test(im.currentSrc || im.src)) send("track", { n: "fx:png" });
   });
 
+  var firstView = true, lastKey = "", lastHref = "", pageNo = 0, pageTitleTimer = 0;
+  var isPreview = function () { return /[?&]preview=/.test(location.search); };
+  function sendView(from) {
   var view = {
-    ref: ref.slice(0, 300), lang: document.documentElement.lang, bl: (navigator.language || "").slice(0, 20),
+    title: (document.title || "").slice(0, 120),
+    ref: (firstView ? ref : from).slice(0, 300), lang: document.documentElement.lang, bl: (navigator.language || "").slice(0, 20),
     tz: tz, w: innerWidth, h: innerHeight, sw: screen.width || 0, sh: screen.height || 0, dpr: Math.round((devicePixelRatio || 1) * 10) / 10,
-    utm: utm, c: cmp, wd: navigator.webdriver ? 1 : 0, touch: "ontouchstart" in window || navigator.maxTouchPoints > 0 ? 1 : 0,
+    own: getCookie("sv_own").slice(0, 16), // only in the browsers of the people who run the site: the dashboard puts it there, so they are left out
+    utm: firstView ? utm : {}, c: cmp, // the link that brought them belongs to the first page only
+    wd: navigator.webdriver || (navigator.languages && !navigator.languages.length) ? 1 : 0, touch: "ontouchstart" in window || navigator.maxTouchPoints > 0 ? 1 : 0,
     dark: window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
     fx: fx.join(","), net: net, mem: navigator.deviceMemory || 0, cpu: navigator.hardwareConcurrency || 0
   };
   if (choice === "1") { var who = visitor(); for (var k in who) view[k] = who[k]; }
   send("view", view);
+  }
+  // one page: its own id, its own time, depth, sections and vitals; the visitor and the fingerprint stay
+  function resetPage() {
+    pid = newPid(); send.pid = pid; pageNo++; n = 0; active = 0; depth = 0; seen = {}; lcp = 0; cls = 0; inp = 0; taps = []; raged = false; sentMs = 0;
+    lastAct = Date.now(); since = document.hidden ? 0 : lastAct;
+  }
+  function pageKey() { return location.hostname + here(); }
+  function enter() {
+    if (document.prerendering) return;
+    var key = pageKey(), from = lastHref;
+    lastHref = location.href;
+    if (isPreview()) { lastKey = key; return; }
+    if (key === lastKey) return; // the same address again (the site tidies /article/12 into its slug with replaceState)
+    if (lastKey) { leave(depth > 0); resetPage(); } // the next page may already be drawn: trust the depth we have
+    lastKey = key;
+    if (firstView) { sendView(from); firstView = false; return; }
+    clearTimeout(pageTitleTimer);
+    pageTitleTimer = setTimeout(function () { sendView(from); }, 400); // the app sets the title just after the address changes
+  }
 
   // Browser fingerprint: a short code worked out from device settings (screen, language, graphics, a few more).
   // Computed when the page is idle and sent only while cookies are on; a visitor who turns cookies off, or whose browser
@@ -269,36 +318,74 @@
   addEventListener("error", function (e) { send("err", { m: ((e && e.message) || "error") + (e && e.filename ? " @" + String(e.filename).split("/").pop() + ":" + e.lineno : "") }); });
   addEventListener("unhandledrejection", function (e) { send("err", { m: "promise: " + String((e && e.reason && e.reason.message) || (e && e.reason) || "").slice(0, 80) }); });
 
-  // how far down the page
-  function measure() {
-    var h = document.documentElement.scrollHeight - innerHeight;
-    var d = h > 0 ? Math.round(Math.min(1, (window.pageYOffset || document.documentElement.scrollTop || 0) / h) * 100) : 100;
+  // How far down the page. An article can live in a layer with a scroll of its own, so the thing measured is what scrolls under
+  // the middle of the screen. Small scrolling boxes, picture rows and menus say nothing about the page.
+  function tall(el) { return el.scrollHeight - el.clientHeight > 40 && el.clientHeight > innerHeight * 0.6; }
+  function scroller() {
+    var el = null; try { el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); } catch (e) {}
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (tall(el) && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+    }
+    return null;
+  }
+  function measure(el) {
+    var top, max;
+    if (!el || el === document || el === document.documentElement || el === document.body) el = scroller();
+    else if (!tall(el)) return;
+    if (el) { top = el.scrollTop; max = el.scrollHeight - el.clientHeight; }
+    else { top = window.pageYOffset || document.documentElement.scrollTop || 0; max = document.documentElement.scrollHeight - innerHeight; }
+    var d = max > 40 ? Math.round(Math.max(0, Math.min(1, top / max)) * 100) : 100;
     if (d > depth) depth = d;
   }
   var tick = 0;
-  addEventListener("scroll", function () { if (!tick) { tick = 1; raf(function () { tick = 0; measure(); }); } }, { passive: true });
+  addEventListener("scroll", function (ev) { var t = ev && ev.target; if (!tick) { tick = 1; raf(function () { tick = 0; measure(t); }); } }, { passive: true, capture: true });
 
-  // time in front; sent every time the page goes to the background (the server keeps the largest)
-  // time counts while the page is in front and the visitor is doing something: 30 seconds after the last touch,
-  // scroll, key or move it stops, so a tab left open on a desk does not count as an hour of reading
-  ["pointerdown", "keydown", "touchstart", "mousemove", "wheel"].forEach(function (t) {
-    addEventListener(t, function () { lastAct = Date.now(); }, { passive: true, capture: true });
-  });
-  addEventListener("scroll", function () { lastAct = Date.now(); }, { passive: true });
+  // Time in front: counts while the page is in front and the visitor is doing something. 30 seconds after the last touch,
+  // scroll, key or move it stops, so a tab left open on a desk does not count as an hour of reading. Added up every few
+  // seconds, so a pause in the middle is left out too.
+  function count() {
+    if (!since) return;
+    var now = Date.now(), end = Math.min(now, lastAct + 30000);
+    if (end > since) active += end - since;
+    since = now;
+  }
+  function alive(e) { count(); lastAct = Date.now(); if (e && e.isTrusted && e.type !== "scroll") hand = 1; }
+  ["pointerdown", "keydown", "touchstart", "mousemove", "wheel"].forEach(function (t) { addEventListener(t, alive, { passive: true, capture: true }); });
+  addEventListener("scroll", alive, { passive: true, capture: true });
   function loadTime() {
     try {
       var nav = performance.getEntriesByType("navigation")[0];
-      if (nav && nav.loadEventEnd > 0) return Math.round(nav.loadEventEnd);
+      if (nav && nav.loadEventEnd > 0 && !pageNo) return Math.round(nav.loadEventEnd); // only the page the browser loaded, not the screens the app swaps in
     } catch (e) {}
     return 0;
   }
-  function leave() {
-    if (since) { active += Math.max(0, Math.min(Date.now(), Math.max(lastAct, since) + 30000) - since); since = 0; }
-    measure();
-    send("leave", { ms: active, sc: depth, lt: loadTime(), lcp: lcp, cls: Math.round(cls * 1000), inp: Math.round(inp) });
+  var sentMs = 0;
+  function report() {
+    sentMs = active;
+    send("leave", { ms: Math.round(active), sc: depth, act: hand, lt: loadTime(), lcp: lcp, cls: Math.round(cls * 1000), inp: Math.round(inp) });
   }
+  function leave(known) { count(); since = 0; if (!known) measure(); report(); }
+  // A phone may close the page without a word (Instagram's browser does), so the time also goes out on the way:
+  // at 5, 15 and 30 seconds, then once a minute. The server keeps the largest number.
+  setInterval(function () {
+    if (!since || isPreview() || !lastKey) return;
+    count();
+    var next = sentMs < 5000 ? 5000 : sentMs < 15000 ? 15000 : sentMs < 30000 ? 30000 : sentMs + 60000;
+    if (active >= next && n < 150) { measure(); report(); }
+  }, 2500);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) leave(); else { since = Date.now(); lastAct = since; }
   });
   addEventListener("pagehide", function () { if (since) leave(); });
+
+  if (SPA) {
+    ["pushState", "replaceState"].forEach(function (m) {
+      var orig = history[m];
+      history[m] = function () { var r = orig.apply(this, arguments); try { enter(); } catch (e) {} return r; };
+    });
+    addEventListener("popstate", function () { try { enter(); } catch (e) {} });
+  }
+  // a page the browser opened ahead of the click is not a visit until it is shown
+  if (document.prerendering) document.addEventListener("prerenderingchange", function () { since = Date.now(); lastAct = since; enter(); }, { once: true });
+  else enter();
 })();
