@@ -18,10 +18,10 @@ export const LOCALE = {
 
 // App Store pages, the same in every language
 export const APPS = [
-  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012" },
-  { id: "epris", name: "EPRIS Journal", url: "https://apps.apple.com/app/id6815797964" },
+  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012", v: 6 },
+  { id: "epris", name: "EPRIS Journal", url: "https://apps.apple.com/app/id6815797964", v: 6 },
   { id: "mist", name: "MIST Diamond", url: "https://apps.apple.com/app/id6824655733" },
-  { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833" },
+  { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833", v: 6 },
   { id: "cassiopeia", name: "Cassiopeia", url: "https://apps.apple.com/app/id6837358630" },
   { id: "teleepris", name: "teleepris", url: "https://apps.apple.com/app/id6835187288", v: 6 },
 ];

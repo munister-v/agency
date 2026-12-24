@@ -12,7 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const css = readFileSync(join(ROOT, "site.css"), "utf8");
 const fonts = css.split("\n").filter((l) => l.startsWith("@font-face")).join("\n").replaceAll("url(/fonts/", `url(file://${ROOT}/fonts/`);
-const img = (n) => `file://${ROOT}/img/${n}-560.png`;
+const img = (n) => `file://${ROOT}/img/${n}.webp`; // the PNG is a palette one: its gradients would show
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const html = (l) => `<!DOCTYPE html><html lang="${l}"><meta charset="utf-8"><style>
