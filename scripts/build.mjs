@@ -321,6 +321,10 @@ Sitemap: ${SITE}/sitemap.xml
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
+  <url>
+    <loc>${SITE}/meridian/</loc>
+    <lastmod>${today}</lastmod>
+  </url>
 </urlset>
 `);
 console.log("built", LANGS.length, "pages");

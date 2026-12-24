@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Меридиан – рабочая почта компаний по всей Европе</title>
+<meta name="description" content="Программа для Windows, Mac и Linux: выбираете провинции на карте Европы и получаете таблицу компаний с рабочей почтой.">
+<link rel="canonical" href="https://agency.munister.com/meridian/">
+<meta name="theme-color" content="#081730">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://agency.munister.com/meridian/">
+<meta property="og:title" content="Меридиан">
+<meta property="og:description" content="Рабочая почта компаний по всей Европе. Для Windows, Mac и Linux.">
+<meta property="og:image" content="https://agency.munister.com/meridian/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="map.json?v=1" as="fetch" crossorigin>
+<link rel="stylesheet" href="page.css?v=1">
+<script src="page.js?v=1" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#get">К загрузкам</a>
+<header class="top">
+  <a class="logo" href="#"><img src="icon.svg" alt="" width="34" height="34">Меридиан</a>
+  <a class="jump" href="#get">Скачать</a>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <p class="tag" id="tag" aria-hidden="true" hidden><b></b><span></span></p>
+  <div class="say">
+    <h1>Рабочая почта компаний по&nbsp;всей Европе</h1>
+    <div class="acts">
+      <a class="go" id="main" href="#get">Скачать</a>
+      <a class="more" href="#get">Все системы</a>
+    </div>
+  </div>
+  <p class="fact" id="fact" hidden><span class="sr" id="full"></span><span id="n" aria-hidden="true"></span></p>
+</section>
+
+<section class="wide" aria-labelledby="h1">
+  <h2 id="h1">Выбираете на карте</h2>
+  <p>51 страна, 1036 провинций, 14 сфер.</p>
+  <picture><source media="(max-width:600px)" srcset="img/map-s.webp?v=1" width="1360" height="1200"><img class="shot" src="img/map.webp?v=1" width="2880" height="1820" alt="Карта Европы в программе: гостиницы горят огнями, слева список стран с числом найденных компаний" loading="lazy" decoding="async"></picture>
+</section>
+
+<section class="pair" aria-labelledby="h2">
+  <div>
+    <h2 id="h2">Ищет ваш компьютер</h2>
+    <p>Открытые источники и сайты самих компаний.</p>
+    <ul class="src">
+      <li>Overture Maps</li><li>OpenStreetMap</li><li>Wikidata</li><li>Реестр Норвегии</li><li>Реестр Эстонии</li><li>Реестр Финляндии</li><li>DATAtourisme</li><li>Туризм Фландрии</li><li>Туризм Кастилии и&nbsp;Леона</li><li>Туризм Валенсии</li><li>Медицина Англии</li>
+    </ul>
+  </div>
+  <picture><source media="(max-width:600px)" srcset="img/work-s.webp?v=1" width="596" height="900"><img class="shot" src="img/work.webp?v=1" width="1460" height="896" alt="Ход поиска: сколько частей готово, сколько компаний найдено" loading="lazy" decoding="async"></picture>
+</section>
+
+<section class="pair turn" aria-labelledby="h3">
+  <div>
+    <h2 id="h3">Забираете файл</h2>
+    <ul class="kinds"><li>Excel</li><li>CSV</li><li>JSON</li><li>TXT</li><li>VCF</li><li>KML</li><li>GeoJSON</li><li>PNG</li></ul>
+  </div>
+  <img class="shot win" src="img/take.webp?v=1" width="1196" height="1403" alt="Окно выгрузки: вид файла, листы по странам, колонки" loading="lazy" decoding="async">
+</section>
+
+<section class="pair" aria-labelledby="h4">
+  <div>
+    <h2 id="h4">Добавляете свой список</h2>
+    <p>Колонки программа узнаёт сама. Лишний список убирается одной кнопкой.</p>
+  </div>
+  <img class="shot win" src="img/bring.webp?v=1" width="1196" height="1596" alt="Окно импорта: колонки таблицы и поля, в которые они попадут" loading="lazy" decoding="async">
+</section>
+
+<section class="wide" aria-labelledby="h5">
+  <h2 id="h5">Собираете своё из&nbsp;кубиков</h2>
+  <p>20 видов: сайты, браузер, таблицы, базы, условия, циклы, расписание.</p>
+  <picture><source media="(max-width:600px)" srcset="img/cubes-s.webp?v=1" width="1360" height="1200"><img class="shot" src="img/cubes.webp?v=1" width="2720" height="1720" alt="Редактор проектов: кубики, соединённые линиями" loading="lazy" decoding="async"></picture>
+</section>
+
+<section class="get" id="get" aria-labelledby="h6" tabindex="-1">
+  <h2 id="h6">Скачать Меридиан 1.6.0</h2>
+  <div class="os">
+    <article data-os="windows">
+      <h3>Windows</h3>
+      <ul>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-windows-x64.zip" data-k="windows-x64"><b>Intel и&nbsp;AMD</b><span>37&nbsp;МБ</span></a></li>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-windows-arm64.zip" data-k="windows-arm64"><b>ARM</b><span>33&nbsp;МБ</span></a></li>
+      </ul>
+      <ol><li>Откройте архив и&nbsp;в&nbsp;нём <code>start.cmd</code></li><li>Если Windows спросит: «Подробнее», затем «Выполнить в&nbsp;любом случае»</li></ol>
+      <p>Windows&nbsp;10, Server&nbsp;2016 и&nbsp;новее</p>
+    </article>
+    <article data-os="mac">
+      <h3>Mac</h3>
+      <ul>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-mac-apple.zip" data-k="mac-apple"><b>Apple&nbsp;M</b><span>41&nbsp;МБ</span></a></li>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-mac-intel.zip" data-k="mac-intel"><b>Intel</b><span>42&nbsp;МБ</span></a></li>
+      </ul>
+      <ol><li>Распакуйте и&nbsp;откройте <code>start.command</code></li><li>В&nbsp;первый раз: Системные настройки, «Конфиденциальность и&nbsp;безопасность», «Все равно открыть»</li></ol>
+      <p>macOS&nbsp;11 и&nbsp;новее</p>
+    </article>
+    <article data-os="linux">
+      <h3>Linux</h3>
+      <ul>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-linux-x64.run" data-k="linux-x64"><b>Intel и&nbsp;AMD</b><span>47&nbsp;МБ</span></a></li>
+        <li><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0-linux-arm64.run" data-k="linux-arm64"><b>ARM</b><span>47&nbsp;МБ</span></a></li>
+      </ul>
+      <ol><li>Запустите <code>sh Meridian-1.6.0-linux-x64.run</code></li><li>Адрес страницы и&nbsp;ключ появятся в&nbsp;окне</li></ol>
+      <p>Ubuntu&nbsp;20.04, Debian&nbsp;10, RHEL&nbsp;8 и&nbsp;новее</p>
+    </article>
+  </div>
+  <p class="rest"><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/Meridian-1.6.0.zip">Один архив для всех систем, 3&nbsp;МБ</a><a href="https://github.com/munister-v/agency/releases/download/meridian-1.6.0/SHA256SUMS.txt">Контрольные суммы</a></p>
+</section>
+</main>
+
+<footer>
+  <p>Только рабочие адреса, которые компании опубликовали сами.</p>
+  <p>Данные: Overture Maps, ©&nbsp;OpenStreetMap и&nbsp;открытые реестры стран. <a href="/">agency.munister.com</a></p>
+</footer>
+</body>
+</html>
