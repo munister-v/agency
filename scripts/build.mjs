@@ -93,7 +93,7 @@ function page(l) {
   const facts = t.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
   const apps = APPS.map((a) => {
     const [k, line] = t.apps[a.id];
-    return `<li class="app app--${a.id}"><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}-380.webp?v=5" srcset="/img/${a.id}-380.webp?v=5 380w, /img/${a.id}-560.webp?v=5 560w, /img/${a.id}.webp?v=5 760w" sizes="(max-width:640px) 70vw, (max-width:1100px) 34vw, 380px" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st"><img src="/img/app-store.svg" alt="${esc(t.store)}" width="120" height="40" loading="lazy" decoding="async"></span></a></li>`;
+    return `<li class="app app--${a.id}"><a href="${a.url}" target="_blank" rel="noopener" data-sv="app:${a.id}"><figure><img src="/img/${a.id}-380.webp?v=${a.v || 5}" srcset="/img/${a.id}-380.webp?v=${a.v || 5} 380w, /img/${a.id}-560.webp?v=${a.v || 5} 560w, /img/${a.id}.webp?v=${a.v || 5} 760w" sizes="(max-width:640px) 70vw, (max-width:1100px) 34vw, 380px" alt="${esc(a.name)}" width="760" height="1526" loading="lazy" decoding="async"></figure><span class="k">${esc(k)}</span><b>${esc(a.name)}</b><p>${esc(line)}</p><span class="st"><img src="/img/app-store.svg" alt="${esc(t.store)}" width="120" height="40" loading="lazy" decoding="async"></span></a></li>`;
   }).join("");
   const chip = (id) => {
     const c = PAY[id];

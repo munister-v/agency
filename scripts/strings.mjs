@@ -23,7 +23,7 @@ export const APPS = [
   { id: "mist", name: "MIST Diamond", url: "https://apps.apple.com/app/id6824655733" },
   { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833" },
   { id: "cassiopeia", name: "Cassiopeia", url: "https://apps.apple.com/app/id6837358630" },
-  { id: "teleepris", name: "teleepris", url: "https://apps.apple.com/app/id6835187288" },
+  { id: "teleepris", name: "teleepris", url: "https://apps.apple.com/app/id6835187288", v: 6 },
 ];
 
 const BASE = {
