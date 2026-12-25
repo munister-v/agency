@@ -20,8 +20,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="map.json?v=1" as="fetch" crossorigin>
-<link rel="stylesheet" href="page.css?v=1">
+<link rel="stylesheet" href="page.css?v=2">
 <script src="page.js?v=1" type="module"></script>
+<script src="how.js?v=1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#get">К загрузкам</a>
@@ -59,6 +60,112 @@
     </ul>
   </div>
   <picture><source media="(max-width:600px)" srcset="img/work-s.webp?v=1" width="596" height="900"><img class="shot" src="img/work.webp?v=1" width="1460" height="896" alt="Ход поиска: сколько частей готово, сколько компаний найдено" loading="lazy" decoding="async"></picture>
+</section>
+
+<section class="wide how" aria-labelledby="h7">
+  <h2 id="h7">Как находит почту</h2>
+  <ol class="way">
+    <li><b>Открытые источники</b><span>11 баз и&nbsp;ваш список</span></li>
+    <li><b>Одна строка на&nbsp;компанию</b><span>Повторы и&nbsp;филиалы с&nbsp;одним сайтом складываются</span><i>Стоп-лист</i></li>
+    <li class="by" style="--from:2"><span>Почта уже есть в&nbsp;базе</span></li>
+    <li><b>Сайт компании</b><span>robots.txt, главная, до&nbsp;трёх страниц контактов</span><i>Сайта нет</i></li>
+    <li><b>Рабочий адрес</b><span>info@, office@ или имя компании</span><i>Личный адрес</i></li>
+    <li><b>Домен принимает почту</b><span>Запись MX</span><i>Не&nbsp;принимает</i></li>
+    <li class="end"><b>Таблица</b><span>Компания, почта, телефон, сайт</span></li>
+  </ol>
+</section>
+
+<section class="wide how" id="sites" aria-labelledby="h8">
+  <h2 id="h8">Кому нужен разработчик</h2>
+  <ol class="way">
+    <li><b>Компания</b><span>Из&nbsp;найденных или из&nbsp;вашего списка</span></li>
+    <li class="by" style="--from:1"><span>Адрес сайта известен</span></li>
+    <li><b>Поиск сайта по&nbsp;имени</b><span>Свой, если на&nbsp;нём её&nbsp;телефон или имя с&nbsp;индексом</span></li>
+    <li><b>Сайт</b><span>Главная и&nbsp;до&nbsp;трёх внутренних страниц</span></li>
+    <li><b>28&nbsp;признаков</b><span>У&nbsp;каждого свой вес</span></li>
+    <li><b>Балл от&nbsp;0 до&nbsp;100</b><span>Сумма, сфера, связь, филиалы</span></li>
+    <li class="end"><b>Обоснование</b><span>Что увидено, чем мешает, какая работа нужна</span></li>
+  </ol>
+  <form class="calc" id="calc" autocomplete="off">
+    <div class="signs">
+<!-- signs -->
+      <fieldset>
+        <legend>Сайта нет или он не работает<span>самый сильный</span></legend>
+        <label style="--w:90%"><input type="checkbox" value="page"><span>Вместо сайта страница в соцсети</span><b>54</b></label>
+        <label style="--w:83%"><input type="checkbox" value="nosite"><span>Сайт не найден</span><b>50</b></label>
+        <label style="--w:53%"><input type="checkbox" value="guess"><span>Сайта нет в базах</span><b>32</b></label>
+        <label style="--w:77%"><input type="checkbox" value="dir"><span>Вместо сайта чужая площадка</span><b>46</b></label>
+        <label style="--w:100%"><input type="checkbox" value="taken"><span>На адресе сайта казино</span><b>60</b></label>
+        <label style="--w:87%"><input type="checkbox" value="gone"><span>По адресу сайта ничего нет</span><b>52</b></label>
+        <label style="--w:87%"><input type="checkbox" value="stub"><span>Вместо сайта заглушка</span><b>52</b></label>
+        <label style="--w:77%"><input type="checkbox" value="down"><span>Сайт не открывается</span><b>46</b></label>
+        <label style="--w:50%"><input type="checkbox" value="cert"><span>Браузер предупреждает об опасности</span><b>30</b></label>
+      </fieldset>
+      <fieldset>
+        <legend>Сделан наспех<span>до 25</span></legend>
+        <label style="--w:30%"><input type="checkbox" value="free"><span>Сайт на бесплатном адресе</span><b>18</b></label>
+        <label style="--w:10%"><input type="checkbox" value="maker"><span>Простой конструктор</span><b>6</b></label>
+        <label style="--w:17%"><input type="checkbox" value="thin"><span>Почти пустая главная</span><b>10</b></label>
+        <label style="--w:12%"><input type="checkbox" value="nodesc" checked><span>Нет описания для поиска</span><b>7</b></label>
+        <label style="--w:13%"><input type="checkbox" value="mail"><span>Почта на бесплатном ящике</span><b>8</b></label>
+      </fieldset>
+      <fieldset>
+        <legend>Работает с ошибками<span>до 50</span></legend>
+        <label style="--w:67%"><input type="checkbox" value="noindex" checked><span>Закрыт от поиска</span><b>40</b></label>
+        <label style="--w:30%"><input type="checkbox" value="half"><span>Адрес из справочников не работает</span><b>18</b></label>
+        <label style="--w:23%"><input type="checkbox" value="broken"><span>Страница из меню не открывается</span><b>14</b></label>
+      </fieldset>
+      <fieldset>
+        <legend>Сайт устарел<span>до 70</span></legend>
+        <label style="--w:57%"><input type="checkbox" value="mobile"><span>Не для телефона</span><b>34</b></label>
+        <label style="--w:27%"><input type="checkbox" value="https"><span>Нет https</span><b>16</b></label>
+        <label style="--w:30%"><input type="checkbox" value="ancient"><span>Не обновлялся 8 лет и больше</span><b>18</b></label>
+        <label style="--w:17%"><input type="checkbox" value="stale"><span>Давно не обновлялся</span><b>10</b></label>
+        <label style="--w:27%"><input type="checkbox" value="old"><span>Старая вёрстка</span><b>16</b></label>
+      </fieldset>
+      <fieldset>
+        <legend>Не хватает для дела<span>до 34</span></legend>
+        <label style="--w:30%"><input type="checkbox" value="nobook" checked><span>Нет записи или брони</span><b>18</b></label>
+        <label style="--w:27%"><input type="checkbox" value="noshop"><span>Нет покупки на сайте</span><b>16</b></label>
+        <label style="--w:23%"><input type="checkbox" value="nomenu"><span>Не видно меню</span><b>14</b></label>
+        <label style="--w:23%"><input type="checkbox" value="nowrite"><span>Некуда написать</span><b>14</b></label>
+        <label style="--w:10%"><input type="checkbox" value="notel"><span>Телефон нельзя нажать</span><b>6</b></label>
+        <label style="--w:13%"><input type="checkbox" value="nolangs" checked><span>Только один язык</span><b>8</b></label>
+      </fieldset>
+<!-- /signs -->
+    </div>
+    <div class="side">
+      <div class="set">
+        <label>Сфера<select id="sphere">
+<!-- spheres -->
+          <option>Красота</option>
+          <option>Рестораны и кафе</option>
+          <option>Фитнес и спорт</option>
+          <option>Медицина</option>
+          <option selected>Гостиницы</option>
+          <option>Магазины</option>
+          <option>Авто</option>
+          <option>Юристы и бухгалтеры</option>
+          <option>Недвижимость</option>
+          <option>Стройка и ремонт</option>
+          <option>Обучение</option>
+          <option>Животные</option>
+          <option>Производство и опт</option>
+          <option>ИТ и реклама</option>
+          <option value="">Другая</option>
+<!-- /spheres -->
+        </select></label>
+        <label>Известны<select id="reach"><option value="1.1">Телефон и&nbsp;почта</option><option value="1">Телефон или почта</option><option value="0.4">Ничего</option></select></label>
+        <label class="net"><input type="checkbox" id="net"><span>Сеть или филиал</span></label>
+      </div>
+      <div class="sum">
+        <output id="score" for="calc"><b>96</b><span>Высокий приоритет</span></output>
+        <div class="scale" aria-hidden="true"><i id="dot" style="left:96%"></i><s style="left:22%">22</s><s style="left:40%">40</s><s style="left:60%">60</s></div>
+        <p id="sumline">(40 + 7 + 26) × 1,2 сфера × 1,1 связь</p>
+      </div>
+      <div class="case" id="case"></div>
+    </div>
+  </form>
 </section>
 
 <section class="pair turn" aria-labelledby="h3">
