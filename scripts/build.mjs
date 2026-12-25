@@ -1,6 +1,6 @@
 // Builds agency.munister.com: one page per language from scripts/strings.mjs.
 //   node scripts/build.mjs
-// Writes index.html (English) and one folder per other language (de/, pl/, ... tr/) with index.html, plus sitemap.xml.
+// Writes index.html (English) and one folder per other language (de/, pl/, ... tr/) with index.html, plus robots.txt (no sitemap while the site is out of search).
 import { writeFileSync, mkdirSync, statSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -312,7 +312,7 @@ writeFileSync(join(ROOT, "uk", "index.html"), `<!DOCTYPE html>
 `);
 
 writeFileSync(join(ROOT, "robots.txt"), `# agency.munister.com
-# The agency pages carry "noindex": search engines may open them so that they see it. Only /meridian/ is offered to search.
+# Every page carries "noindex": search engines may open them so that they see it.
 User-agent: *
 Allow: /
 
@@ -329,17 +329,6 @@ User-agent: CCBot
 User-agent: Bytespider
 User-agent: Amazonbot
 User-agent: meta-externalagent
-Allow: /meridian/
 Disallow: /
-
-Sitemap: ${SITE}/sitemap.xml
-`);
-writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>${SITE}/meridian/</loc>
-    <lastmod>${today}</lastmod>
-  </url>
-</urlset>
 `);
 console.log("built", LANGS.length, "pages");

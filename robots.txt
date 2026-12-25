@@ -1,5 +1,5 @@
 # agency.munister.com
-# The agency pages carry "noindex": search engines may open them so that they see it. Only /meridian/ is offered to search.
+# Every page carries "noindex": search engines may open them so that they see it.
 User-agent: *
 Allow: /
 
@@ -16,7 +16,4 @@ User-agent: CCBot
 User-agent: Bytespider
 User-agent: Amazonbot
 User-agent: meta-externalagent
-Allow: /meridian/
 Disallow: /
-
-Sitemap: https://agency.munister.com/sitemap.xml
