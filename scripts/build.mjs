@@ -116,7 +116,7 @@ function page(l) {
 ${pick}<script>${PROTECT}</script>
 <title>${esc(t.title)}</title>
 <meta name="description" content="${esc(t.desc)}">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <link rel="canonical" href="${url}">
 ${alt}
 <meta property="og:type" content="website">
@@ -312,15 +312,30 @@ writeFileSync(join(ROOT, "uk", "index.html"), `<!DOCTYPE html>
 `);
 
 writeFileSync(join(ROOT, "robots.txt"), `# agency.munister.com
-# Everything public is open to search engines and AI assistants; the Ukrainian address only forwards to the home page.
+# The agency pages carry "noindex": search engines may open them so that they see it. Only /meridian/ is offered to search.
 User-agent: *
 Allow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+Allow: /meridian/
+Disallow: /
 
 Sitemap: ${SITE}/sitemap.xml
 `);
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls}
   <url>
     <loc>${SITE}/meridian/</loc>
     <lastmod>${today}</lastmod>
