@@ -123,7 +123,7 @@ ${alt}
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:image" content="${SITE}/og/${l}.jpg?v=7">
+<meta property="og:image" content="${SITE}/og/${l}.jpg?v=8">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -134,7 +134,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(t.title)}">
 <meta name="twitter:description" content="${esc(t.desc)}">
-<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=7">
+<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=8">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
@@ -172,7 +172,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   <div class="pg plate dark"><figure>
     <div class="screens fan" aria-hidden="false">
       <img class="f f1" src="/img/cassiopeia-560.webp?v=5" srcset="/img/cassiopeia-380.webp?v=5 380w, /img/cassiopeia-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="Cassiopeia" width="760" height="1526" decoding="async">
-      <img class="f f2" src="/img/epris-560.webp?v=6" srcset="/img/epris-380.webp?v=6 380w, /img/epris-560.webp?v=6 560w" sizes="(max-width:760px) 40vw, 300px" alt="EPRIS Journal" width="760" height="1526" decoding="async">
+      <img class="f f2" src="/img/epris-560.webp?v=7" srcset="/img/epris-380.webp?v=7 380w, /img/epris-560.webp?v=7 560w" sizes="(max-width:760px) 40vw, 300px" alt="EPRIS Journal" width="760" height="1526" decoding="async">
       <img class="f f3" src="/img/irpin-560.webp?v=6" srcset="/img/irpin-560.webp?v=6 560w, /img/irpin.webp?v=6 760w" sizes="(max-width:760px) 70vw, 400px" alt="Irpin City" width="760" height="1526" fetchpriority="high" decoding="async">
       <img class="f f4" src="/img/mist-560.webp?v=5" srcset="/img/mist-380.webp?v=5 380w, /img/mist-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="MIST Diamond" width="760" height="1526" decoding="async">
       <img class="f f5" src="/img/teached-560.webp?v=6" srcset="/img/teached-380.webp?v=6 380w, /img/teached-560.webp?v=6 560w" sizes="(max-width:760px) 40vw, 300px" alt="TeachEd" width="760" height="1526" decoding="async">
