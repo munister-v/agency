@@ -27,7 +27,6 @@ const PAY = {
   paypal: { name: "PayPal", svg: "paypal", text: "PayPal", h: 20 },
   liqpay: { name: "LiqPay", text: "LiqPay" },
   wayforpay: { name: "WayForPay", text: "WayForPay" },
-  fondy: { name: "Fondy", text: "Fondy" },
   monobank: { name: "monobank", text: "monobank" },
   privatbank: { name: "PrivatBank", text: "PrivatBank" },
   visa: { name: "Visa", svg: "visa", h: 15 },
@@ -39,7 +38,7 @@ const PAY = {
   hsbc: { name: "HSBC", svg: "hsbc", text: "HSBC", h: 17 },
   deutschebank: { name: "Deutsche Bank", svg: "deutschebank", text: "Deutsche Bank", h: 18 },
 };
-const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal", "visa", "mastercard"], ["liqpay", "wayforpay", "fondy"], ["monobank", "privatbank"], ["revolut", "wise", "n26", "monzo", "hsbc", "deutschebank"]];
+const PAY_GROUPS = [["applepay", "googlepay"], ["stripe", "paypal", "visa", "mastercard"], ["liqpay", "wayforpay"], ["monobank", "privatbank"], ["revolut", "wise", "n26", "monzo", "hsbc", "deutschebank"]];
 // browser languages we send to a close relative we have a page for
 const NEAR = { sk: "cs", hr: "sr", bs: "sr", me: "sr", mo: "ro", mk: "bg", ca: "es", gl: "pt" };
 const path = (l) => (l === "en" ? "/" : `/${l}/`);
@@ -123,7 +122,7 @@ ${alt}
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:image" content="${SITE}/og/${l}.jpg?v=8">
+<meta property="og:image" content="${SITE}/og/${l}.jpg?v=9">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -134,7 +133,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(t.title)}">
 <meta name="twitter:description" content="${esc(t.desc)}">
-<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=8">
+<meta name="twitter:image" content="${SITE}/og/${l}.jpg?v=9">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
 <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
@@ -144,7 +143,7 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
 <link rel="manifest" href="/manifest.json?v=5">
 <link rel="preload" href="/fonts/cousine-400-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/nunito-${l === "bg" ? "cyrillic" : "latin"}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="/img/irpin-560.webp?v=6" imagesrcset="/img/irpin-560.webp?v=6 560w, /img/irpin.webp?v=6 760w" imagesizes="(max-width:760px) 70vw, 400px" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="/img/irpin-560.webp?v=7" imagesrcset="/img/irpin-560.webp?v=7 560w, /img/irpin.webp?v=7 760w" imagesizes="(max-width:760px) 70vw, 400px" fetchpriority="high">
 <link rel="stylesheet" href="/site.css?v=${v("site.css")}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="/sv.js?v=${v("sv.js")}" data-site="agency" data-endpoint="${SV}" defer></script>
@@ -171,11 +170,11 @@ ${LANGS.filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" 
   </div>
   <div class="pg plate dark"><figure>
     <div class="screens fan" aria-hidden="false">
-      <img class="f f1" src="/img/cassiopeia-560.webp?v=5" srcset="/img/cassiopeia-380.webp?v=5 380w, /img/cassiopeia-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="Cassiopeia" width="760" height="1526" decoding="async">
+      <img class="f f1" src="/img/cassiopeia-560.webp?v=6" srcset="/img/cassiopeia-380.webp?v=6 380w, /img/cassiopeia-560.webp?v=6 560w" sizes="(max-width:760px) 40vw, 300px" alt="Cassiopeia" width="760" height="1526" decoding="async">
       <img class="f f2" src="/img/epris-560.webp?v=7" srcset="/img/epris-380.webp?v=7 380w, /img/epris-560.webp?v=7 560w" sizes="(max-width:760px) 40vw, 300px" alt="EPRIS Journal" width="760" height="1526" decoding="async">
-      <img class="f f3" src="/img/irpin-560.webp?v=6" srcset="/img/irpin-560.webp?v=6 560w, /img/irpin.webp?v=6 760w" sizes="(max-width:760px) 70vw, 400px" alt="Irpin City" width="760" height="1526" fetchpriority="high" decoding="async">
+      <img class="f f3" src="/img/irpin-560.webp?v=7" srcset="/img/irpin-560.webp?v=7 560w, /img/irpin.webp?v=7 760w" sizes="(max-width:760px) 70vw, 400px" alt="Irpin City" width="760" height="1526" fetchpriority="high" decoding="async">
       <img class="f f4" src="/img/mist-560.webp?v=5" srcset="/img/mist-380.webp?v=5 380w, /img/mist-560.webp?v=5 560w" sizes="(max-width:760px) 40vw, 300px" alt="MIST Diamond" width="760" height="1526" decoding="async">
-      <img class="f f5" src="/img/teached-560.webp?v=6" srcset="/img/teached-380.webp?v=6 380w, /img/teached-560.webp?v=6 560w" sizes="(max-width:760px) 40vw, 300px" alt="TeachEd" width="760" height="1526" decoding="async">
+      <img class="f f5" src="/img/teached-560.webp?v=7" srcset="/img/teached-380.webp?v=7 380w, /img/teached-560.webp?v=7 560w" sizes="(max-width:760px) 40vw, 300px" alt="TeachEd" width="760" height="1526" decoding="async">
     </div>
     <figcaption>Irpin City · EPRIS Journal · MIST Diamond</figcaption>
   </figure></div>

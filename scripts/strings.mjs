@@ -18,11 +18,11 @@ export const LOCALE = {
 
 // App Store pages, the same in every language
 export const APPS = [
-  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012", v: 6 },
+  { id: "irpin", name: "Irpin City", url: "https://apps.apple.com/app/id6818606012", v: 7 },
   { id: "epris", name: "EPRIS Journal", url: "https://apps.apple.com/app/id6815797964", v: 7 },
   { id: "mist", name: "MIST Diamond", url: "https://apps.apple.com/app/id6824655733" },
-  { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833", v: 6 },
-  { id: "cassiopeia", name: "Cassiopeia", url: "https://apps.apple.com/app/id6837358630" },
+  { id: "teached", name: "TeachEd", url: "https://apps.apple.com/app/id6828590833", v: 7 },
+  { id: "cassiopeia", name: "Cassiopeia", url: "https://apps.apple.com/app/id6837358630", v: 6 },
   { id: "teleepris", name: "teleepris", url: "https://apps.apple.com/app/id6835187288", v: 6 },
 ];
 
@@ -51,7 +51,7 @@ const BASE = {
     workLede: "Six of ours, from a jewellery house to a city.",
     apps: {
       mist: ["Jewellery", "Collections, consultations and a club for clients."],
-      teached: ["Education", "Lessons, boards and homework for a language school."],
+      teached: ["Education", "Lessons, boards and homework for teachers and students."],
       irpin: ["City", "Transport, shelters, services and a map of the city."],
       cassiopeia: ["Culture", "Exhibitions worldwide on one map."],
       teleepris: ["Messenger", "Calls and chats with optional encryption."],
@@ -100,7 +100,7 @@ const BASE = {
     workLede: "Sechs eigene, vom Schmuckhaus bis zur Stadt.",
     apps: {
       mist: ["Schmuck", "Kollektionen, Beratung und ein Club für Kunden."],
-      teached: ["Bildung", "Unterricht, Boards und Hausaufgaben für eine Sprachschule."],
+      teached: ["Bildung", "Unterricht, Boards und Hausaufgaben für Lehrkräfte und Lernende."],
       irpin: ["Stadt", "Verkehr, Schutzräume, Services und ein Stadtplan."],
       cassiopeia: ["Kultur", "Ausstellungen weltweit auf einer Karte."],
       teleepris: ["Messenger", "Anrufe und Chats mit optionaler Verschlüsselung."],
@@ -149,7 +149,7 @@ const BASE = {
     workLede: "Sześć naszych, od domu jubilerskiego po miasto.",
     apps: {
       mist: ["Biżuteria", "Kolekcje, konsultacje i klub dla klientów."],
-      teached: ["Edukacja", "Lekcje, tablice i prace domowe dla szkoły językowej."],
+      teached: ["Edukacja", "Lekcje, tablice i prace domowe dla nauczycieli i uczniów."],
       irpin: ["Miasto", "Transport, schrony, usługi i mapa miasta."],
       cassiopeia: ["Kultura", "Wystawy z całego świata na jednej mapie."],
       teleepris: ["Komunikator", "Rozmowy i czaty z opcjonalnym szyfrowaniem."],
@@ -198,7 +198,7 @@ const BASE = {
     workLede: "Seis nuestras, de una joyería a una ciudad.",
     apps: {
       mist: ["Joyería", "Colecciones, citas y un club para clientes."],
-      teached: ["Educación", "Clases, pizarras y deberes para una escuela de idiomas."],
+      teached: ["Educación", "Clases, pizarras y deberes para profesores y alumnos."],
       irpin: ["Ciudad", "Transporte, refugios, servicios y un mapa de la ciudad."],
       cassiopeia: ["Cultura", "Exposiciones de todo el mundo en un mapa."],
       teleepris: ["Mensajería", "Llamadas y chats con cifrado opcional."],
@@ -247,7 +247,7 @@ const BASE = {
     workLede: "Sei nostre, da una gioielleria a una città.",
     apps: {
       mist: ["Gioielli", "Collezioni, consulenze e un club per i clienti."],
-      teached: ["Formazione", "Lezioni, lavagne e compiti per una scuola di lingue."],
+      teached: ["Formazione", "Lezioni, lavagne e compiti per insegnanti e studenti."],
       irpin: ["Città", "Trasporti, rifugi, servizi e la mappa della città."],
       cassiopeia: ["Cultura", "Mostre di tutto il mondo su una mappa."],
       teleepris: ["Messaggi", "Chiamate e chat con cifratura opzionale."],
@@ -296,7 +296,7 @@ const BASE = {
     workLede: "Six des nôtres, d’une maison de joaillerie à une ville.",
     apps: {
       mist: ["Joaillerie", "Collections, rendez-vous et un club pour les clients."],
-      teached: ["Éducation", "Cours, tableaux et devoirs pour une école de langues."],
+      teached: ["Éducation", "Cours, tableaux et devoirs pour professeurs et élèves."],
       irpin: ["Ville", "Transports, abris, services et plan de la ville."],
       cassiopeia: ["Culture", "Les expositions du monde entier sur une carte."],
       teleepris: ["Messagerie", "Appels et discussions, chiffrement en option."],

@@ -28,7 +28,7 @@ export const NEW_LANGS = {
     workLede: "Šest naših: od zlatarske kuće do grada.",
     apps: {
       mist: ["Nakit", "Kolekcije, konsultacije i klub za klijente."],
-      teached: ["Obrazovanje", "Časovi, table i domaći zadaci za jezičku školu."],
+      teached: ["Obrazovanje", "Časovi, table i domaći zadaci za nastavnike i učenike."],
       irpin: ["Grad", "Prevoz, skloništa, usluge i mapa grada."],
       cassiopeia: ["Kultura", "Izložbe sveta na jednoj mapi."],
       teleepris: ["Mesindžer", "Pozivi i četovi sa opcionim šifrovanjem."],
@@ -77,7 +77,7 @@ export const NEW_LANGS = {
     workLede: "Šest našich: od klenotnického domu po město.",
     apps: {
       mist: ["Šperky", "Kolekce, konzultace a klub pro klienty."],
-      teached: ["Vzdělávání", "Lekce, tabule a domácí úkoly pro jazykovou školu."],
+      teached: ["Vzdělávání", "Lekce, tabule a domácí úkoly pro učitele a studenty."],
       irpin: ["Město", "Doprava, kryty, služby a mapa města."],
       cassiopeia: ["Kultura", "Výstavy z celého světa na jedné mapě."],
       teleepris: ["Messenger", "Hovory a chaty s volitelným šifrováním."],
@@ -126,7 +126,7 @@ export const NEW_LANGS = {
     workLede: "Șase de-ale noastre: de la o casă de bijuterii la un oraș.",
     apps: {
       mist: ["Bijuterii", "Colecții, consultanță și un club pentru clienți."],
-      teached: ["Educație", "Lecții, table și teme pentru o școală de limbi."],
+      teached: ["Educație", "Lecții, table și teme pentru profesori și elevi."],
       irpin: ["Oraș", "Transport, adăposturi, servicii și harta orașului."],
       cassiopeia: ["Cultură", "Expoziții din lume pe o singură hartă."],
       teleepris: ["Mesagerie", "Apeluri și chat-uri cu criptare opțională."],
@@ -175,7 +175,7 @@ export const NEW_LANGS = {
     workLede: "Шест наши: от бижутерска къща до град.",
     apps: {
       mist: ["Бижута", "Колекции, консултации и клуб за клиенти."],
-      teached: ["Образование", "Уроци, дъски и домашни за езиково училище."],
+      teached: ["Образование", "Уроци, дъски и домашни за учители и ученици."],
       irpin: ["Град", "Транспорт, убежища, услуги и карта на града."],
       cassiopeia: ["Култура", "Изложби от света на една карта."],
       teleepris: ["Месинджър", "Обаждания и чатове с криптиране по избор."],
@@ -224,7 +224,7 @@ export const NEW_LANGS = {
     workLede: "Seis nossas, de uma joalharia a uma cidade.",
     apps: {
       mist: ["Joalharia", "Coleções, consultas e um clube para clientes."],
-      teached: ["Educação", "Aulas, quadros e trabalhos de casa para uma escola de línguas."],
+      teached: ["Educação", "Aulas, quadros e trabalhos de casa para professores e alunos."],
       irpin: ["Cidade", "Transportes, abrigos, serviços e o mapa da cidade."],
       cassiopeia: ["Cultura", "Exposições de todo o mundo num só mapa."],
       teleepris: ["Mensagens", "Chamadas e chats com encriptação opcional."],
@@ -273,7 +273,7 @@ export const NEW_LANGS = {
     workLede: "Zes van ons, van juwelier tot stad.",
     apps: {
       mist: ["Juwelen", "Collecties, consulten en een club voor klanten."],
-      teached: ["Onderwijs", "Lessen, borden en huiswerk voor een taalschool."],
+      teached: ["Onderwijs", "Lessen, borden en huiswerk voor docenten en leerlingen."],
       irpin: ["Stad", "Vervoer, schuilplaatsen, diensten en een stadskaart."],
       cassiopeia: ["Cultuur", "Tentoonstellingen wereldwijd op één kaart."],
       teleepris: ["Messenger", "Gesprekken en chats met optionele versleuteling."],
@@ -322,7 +322,7 @@ export const NEW_LANGS = {
     workLede: "Bizden altı uygulama: kuyumcu evinden şehre.",
     apps: {
       mist: ["Mücevher", "Koleksiyonlar, danışmanlık ve müşteriler için bir kulüp."],
-      teached: ["Eğitim", "Bir dil okulu için dersler, panolar ve ödevler."],
+      teached: ["Eğitim", "Öğretmenler ve öğrenciler için dersler, panolar ve ödevler."],
       irpin: ["Şehir", "Ulaşım, sığınaklar, hizmetler ve şehir haritası."],
       cassiopeia: ["Kültür", "Dünyadaki sergiler tek haritada."],
       teleepris: ["Mesajlaşma", "Aramalar ve isteğe bağlı şifreli sohbetler."],
