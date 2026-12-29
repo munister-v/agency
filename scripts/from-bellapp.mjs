@@ -2,7 +2,7 @@
 //   node scripts/from-bellapp.mjs            pages, pictures, scripts
 //   node scripts/from-bellapp.mjs --icons    the M in the new colours, all sizes (Chrome and ImageMagick)
 //   node scripts/from-bellapp.mjs --og       link previews in 13 languages (the same tools)
-// What stays the agency's own: the name, the M, the address, "noindex", robots.txt, /meridian/, /zenno/, /uk/
+// What stays the agency's own: the name, the M, the address, robots.txt, sitemap.xml, /meridian/, /zenno/, /uk/
 // and its place in the counter (site "agency" on api.munister.com/sv).
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -14,7 +14,6 @@ import { tmpdir } from "node:os";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), SRC = process.env.BELLAPP || join(ROOT, "..", "bellapp");
 const NAME = "Munister Agency", HOST = "https://agency.munister.com", SV = "https://api.munister.com/sv";
 const ICON_V = 6, OG_V = 10;
-const NOINDEX = '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">';
 const LANGS = ["", "de", "pl", "es", "it", "fr", "sr", "cs", "ro", "bg", "pt", "nl", "tr"];
 const M = "M14 48V16h7l11 16 11-16h7v32h-7V28L32 44 21 28v20z", LIME = "#d9f27e", INK = "#0c1a1d";
 const hash = (s) => createHash("md5").update(s).digest("hex").slice(0, 6);
@@ -49,7 +48,9 @@ const clean = (s, w) => { if (/bellapp|\bbell_/i.test(s)) throw new Error(`${w}:
 for (const l of LANGS) {
   const f = (l ? l + "/" : "") + "index.html";
   let s = src(f);
-  s = swap(s, /<meta name="robots"[^>]*>/, NOINDEX, f);
+  // open to search, and the main address of these pages: bellapp.shop points here with its rel="canonical"
+  if (!s.includes('<meta name="robots" content="index, follow')) throw new Error(`${f}: closed to search`);
+  if (!s.includes(`<link rel="canonical" href="${HOST}/${l ? l + "/" : ""}">`)) throw new Error(`${f}: the canonical address is not this page`);
   s = swap(s, /(<a class="logo" href="[^"]*">)<svg.*?<\/svg><span>Bellapp<\/span>/s, `$1${logo}<span>Munister<i> Agency</i></span>`, f);
   s = swap(s, /(<script src="\/sv\.js)\?v=\w+(" data-site=")bellapp(" data-endpoint=")\/sv"/, `$1?v=${hash(svJs)}$2agency$3${SV}"`, f);
   s = swap(s, /(<script src="\/site\.js)\?v=\w+/, `$1?v=${hash(siteJs)}`, f);
@@ -70,6 +71,13 @@ put("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" 
   <rect width="64" height="64" rx="16" fill="${LIME}"/>
   <path fill="${INK}" d="${M}"/>
 </svg>
+`);
+const alt = LANGS.map((l) => [l === "sr" ? "sr-Latn" : l || "en", l]).concat([["x-default", ""]]).map(([h, l]) => `    <xhtml:link rel="alternate" hreflang="${h}" href="${HOST}/${l ? l + "/" : ""}"/>`).join("\n");
+const day = new Date().toISOString().slice(0, 10);
+put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LANGS.map((l) => `  <url>\n    <loc>${HOST}/${l ? l + "/" : ""}</loc>\n    <lastmod>${day}</lastmod>\n${alt}\n  </url>`).join("\n")}
+</urlset>
 `);
 console.log(`${LANGS.length} pages, ${files.length} files from bellapp`);
 
