@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Munister Agency">
-  <!-- The agency mark: the blue of the site and a drawn M (paths, not text, so it never depends on a font). -->
-  <rect width="64" height="64" rx="14" fill="#3f74cc"/>
-  <path fill="#fff" d="M14 48V16h7l11 16 11-16h7v32h-7V28L32 44 21 28v20z"/>
+  <!-- The agency mark: a drawn M (paths, not text, so it never depends on a font). -->
+  <rect width="64" height="64" rx="16" fill="#d9f27e"/>
+  <path fill="#0c1a1d" d="M14 48V16h7l11 16 11-16h7v32h-7V28L32 44 21 28v20z"/>
 </svg>

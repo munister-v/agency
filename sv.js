@@ -1,29 +1,5 @@
-/* Visit counter for Munister sites (server: munister-pulse on the VPS). One file for every site: the original lives next to
-   the server (munister-pulse/sv.js), the sites carry copies of it.
-   With data-spa="1" (EPRIS) every change of address inside the page is a page of its own (history.pushState / replaceState /
-   back and forward), counted once, with the page title and the reading time of the page left.
-   Pages opened with ?preview= are not counted at all, and a page the browser loads ahead only when it is really opened.
-   data-cookies="0" turns the visitor cookie and the fingerprint off for the whole site: then the server tells visitors
-   apart by a hash that changes every day, and a cookie left from before is removed.
-   Sends one view per page, the sections seen, clicks on marked buttons and outbound links,
-   and on leaving how long the page was in front and how far it was scrolled.
-
-   Cookies are on by default, with no banner:
-     sv_a  (13 months)  a random visitor id, the number of visits, and the first touch (referrer, utm, page)
-     sv_c  (1 year)     only written when the visitor uses the panel: "1" on, "0" off
-   Every view then carries the id, so a return visit and the first link or ad are known.
-   Off ("0" from the panel, or the browser's Global Privacy Control signal) means no cookie and an anonymous page;
-   turning it off deletes sv_a. The footer button [data-ck-open] opens the panel (#ck, written by the page).
-
-   <script src="/sv.js" data-site="agency" data-endpoint="https://api.munister.com/sv" defer></script>
-   Campaign links made in the dashboard carry ?c=<code>: the code is kept for the whole visit (and in the
-   cookie as part of the first touch), so every page and every brief is counted for that link.
-   Other scripts can add an event: window.sv("lead", {platform: "ios"}),
-   or, like Meta's fbq("track", "Lead"): window.sv.track("price_viewed", 300).
-   The server keeps these kinds: view, sec, click, out, form, lead, leave, consent, track, err, fp. */
 (function () {
   "use strict";
-  // older browsers: the few things the code below leans on
   if (window.Element && !Element.prototype.closest) {
     Element.prototype.closest = function (sel) {
       var el = this, m = el.matches || el.msMatchesSelector || el.webkitMatchesSelector;
@@ -37,14 +13,10 @@
   var me = document.currentScript || document.querySelector("script[data-endpoint][src*='sv.js']");
   if (!me || !me.getAttribute("data-endpoint") || window.sv) return;
   var EP = me.getAttribute("data-endpoint").replace(/\/$/, "") + "/e";
-  // data-site is the site id; data-hosts="daily.eprisjournal.com=daily,..." gives other hosts of the same build their own id
   var SITE = me.getAttribute("data-site") || location.hostname;
   (me.getAttribute("data-hosts") || "").split(",").forEach(function (x) { var kv = x.split("="); if (kv[0].trim() === location.hostname && kv[1]) SITE = kv[1].trim(); });
   var SPA = me.getAttribute("data-spa") === "1";
-  // the new look of the journal lives under /new/…: it is the same page, so it is counted under its regular address
   var here = function () { return location.pathname.replace(/^\/new(?=\/|$)/, "") || "/"; };
-  // data-cookie-domain="eprisjournal.com": one visitor cookie for every host of that domain (the journal and Daily),
-  // so a reader of both is one visitor with one fingerprint. Only on that domain: local copies keep their own.
   var CDOM = (me.getAttribute("data-cookie-domain") || "").replace(/^\./, "");
   if (CDOM && location.hostname !== CDOM && location.hostname.slice(-CDOM.length - 1) !== "." + CDOM) CDOM = "";
   var newPid = function () { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
@@ -53,9 +25,9 @@
   var hand = 0; // 1 once a real hand touched the page (scripts that press buttons are not trusted events)
 
   function send(type, data) {
+    if (type === "lead") stop = ""; // sent: they did not stop at a field
     if (++n > 200) return; // a runaway page must not flood the server
     var body = JSON.stringify({ s: SITE, pid: pid, t: type, p: here(), d: data || null });
-    // sendBeacon survives the page closing; then fetch; then a plain XMLHttpRequest for old browsers
     try { if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) return; } catch (e) {}
     try {
       if (window.fetch) { fetch(EP, { method: "POST", body: body, keepalive: true, credentials: "omit", headers: { "Content-Type": "text/plain" } }).catch(function () {}); return; }
@@ -63,19 +35,16 @@
     try { var x = new XMLHttpRequest(); x.open("POST", EP, true); x.setRequestHeader("Content-Type", "text/plain"); x.send(body); } catch (e) {}
   }
   send.pid = pid;
-  // the site's own events, in one line: sv.track("price_viewed", 300). Names are letters, digits and _ : . -
   send.track = function (name, value) { if (name) send("track", { n: String(name).slice(0, 30), v: value === undefined ? "" : String(value).slice(0, 30) }); };
   send.campaign = function () { return cmp; };
   window.sv = send;
 
-  // cookies: the answer and the visitor record, only after "Allow"
   function getCookie(name) {
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
     try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
   }
   var tail = "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
   function setCookie(name, value, days) {
-    // the copy this host kept for itself before the cookie was shared by the whole domain goes, so only one is left
     if (CDOM) document.cookie = name + "=; Max-Age=0" + tail;
     document.cookie = name + "=" + encodeURIComponent(value) + "; Max-Age=" + Math.round(days * 86400) + tail + (CDOM ? "; Domain=" + CDOM : "");
   }
@@ -89,7 +58,6 @@
   if (choice === "") choice = gpc ? "0" : "1"; // the browser already said no: set nothing
   else if (CDOM && !never) setCookie("sv_c", choice, 365);
 
-  // the view: where from, which language and screen
   var q = {
     get: function (k) {
       var m = location.search.match(new RegExp("[?&]" + k + "=([^&#]*)"));
@@ -100,16 +68,17 @@
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid", "ref"].forEach(function (k) {
     var v = q.get(k); if (v) utm[k] = v.slice(0, 100);
   });
-  // a campaign link (?c=abc123): remembered for this visit, so the next pages and the brief belong to it too
   var cmp = (q.get("c") || "").toLowerCase();
   if (!/^[a-z0-9]{3,16}$/.test(cmp)) cmp = "";
   try { if (cmp) sessionStorage.setItem("sv_cmp", cmp); else cmp = sessionStorage.getItem("sv_cmp") || ""; } catch (e) {}
+  // the ad inside the campaign (picture, keyword, placement): kept for the whole visit, so a change of language does not lose it
+  var ad = {}; [["m", "utm_medium"], ["c", "utm_content"], ["t", "utm_term"], ["p", "placement"]].forEach(function (x) { var v = q.get(x[1]); if (v) ad[x[0]] = v.slice(0, 80); });
+  ["msclkid", "ttclid", "gbraid", "wbraid"].forEach(function (k) { if (q.get(k)) utm[k] = "1"; }); // only that the click was paid for, not its number
+  try { if (cmp && q.get("c") || ad.m || ad.c || ad.t || ad.p) sessionStorage.setItem("sv_ad", JSON.stringify(ad)); else ad = JSON.parse(sessionStorage.getItem("sv_ad") || "{}") || {}; } catch (e) {}
   var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-  // the English page may have just sent us here by the browser's language: keep the visitor's own referrer
   var ref = document.referrer;
   try { var kept = sessionStorage.getItem("svref"); if (kept !== null) { ref = kept; sessionStorage.removeItem("svref"); } } catch (e) {}
 
-  // the visitor record: made on the first "Allow", counted once per browsing session
   function newId() {
     var b = new Uint8Array(16);
     try { crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
@@ -130,7 +99,6 @@
     return { ck: 1, cid: a.i, vn: a.n, ft: { ref: a.f.r || "", utm: a.f.u || {}, p: a.f.p || "", c: a.f.c || "" } };
   }
 
-  // what this browser cannot do, so the dashboard shows how many visitors are on old phones and computers
   var fx = [];
   try { if (!(window.CSS && CSS.supports && CSS.supports("width", "1cqw"))) fx.push("cq"); } catch (e) { fx.push("cq"); }
   try { if (!(window.CSS && CSS.supports && CSS.supports("width", "clamp(1px,2px,3px)"))) fx.push("clamp"); } catch (e) { fx.push("clamp"); }
@@ -146,7 +114,6 @@
   var net = conn ? (conn.saveData ? "save-" : "") + (conn.effectiveType || "") : "";
   document.documentElement.className += (fx.indexOf("cq") > -1 ? " nocq" : "") + (fx.length ? " legacy" : "");
 
-  // Core Web Vitals, collected quietly and sent with "leave" (browsers without the observers send nothing)
   var lcp = 0, cls = 0, inp = 0;
   function watchPerf(type, fn, extra) {
     try { var o = { type: type, buffered: true }; for (var k in extra) o[k] = extra[k]; new PerformanceObserver(function (l) { fn(l.getEntries()); }).observe(o); } catch (e) {}
@@ -154,7 +121,6 @@
   watchPerf("largest-contentful-paint", function (es) { var x = es[es.length - 1]; if (x && !pageNo) lcp = Math.round(x.startTime); }); // only the page the browser loaded: after an in-app move the clock still runs from the first load, so the number would be the time since then
   watchPerf("layout-shift", function (es) { es.forEach(function (x) { if (!x.hadRecentInput) cls += x.value; }); });
   watchPerf("event", function (es) { es.forEach(function (x) { if (x.duration > inp) inp = x.duration; }); }, { durationThreshold: 40 });
-  // the phone got the PNG pictures: the browser has no WebP
   addEventListener("load", function () {
     var im = document.querySelector("picture img");
     if (im && /\.png/.test(im.currentSrc || im.src)) send("track", { n: "fx:png" });
@@ -168,7 +134,7 @@
     ref: (firstView ? ref : from).slice(0, 300), lang: document.documentElement.lang, bl: (navigator.language || "").slice(0, 20),
     tz: tz, w: innerWidth, h: innerHeight, sw: screen.width || 0, sh: screen.height || 0, dpr: Math.round((devicePixelRatio || 1) * 10) / 10,
     own: getCookie("sv_own").slice(0, 16), // only in the browsers of the people who run the site: the dashboard puts it there, so they are left out
-    utm: firstView ? utm : {}, c: cmp, // the link that brought them belongs to the first page only
+    utm: firstView ? utm : {}, c: cmp, ad: ad, // the link that brought them belongs to the first page only
     wd: navigator.webdriver || (navigator.languages && !navigator.languages.length) ? 1 : 0, touch: "ontouchstart" in window || navigator.maxTouchPoints > 0 ? 1 : 0,
     dark: window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0,
     fx: fx.join(","), net: net, mem: navigator.deviceMemory || 0, cpu: navigator.hardwareConcurrency || 0
@@ -176,9 +142,9 @@
   if (choice === "1") { var who = visitor(); for (var k in who) view[k] = who[k]; }
   send("view", view);
   }
-  // one page: its own id, its own time, depth, sections and vitals; the visitor and the fingerprint stay
   function resetPage() {
     pid = newPid(); send.pid = pid; pageNo++; n = 0; active = 0; depth = 0; seen = {}; lcp = 0; cls = 0; inp = 0; taps = []; raged = false; sentMs = 0;
+    dwell = {}; way = []; spotNow = ""; spotAt = 0; lastSpot = ""; shown = {}; dead = {}; stop = ""; fields = {}; backs = 0;
     lastAct = Date.now(); since = document.hidden ? 0 : lastAct;
   }
   function pageKey() { return location.hostname + here(); }
@@ -195,9 +161,6 @@
     pageTitleTimer = setTimeout(function () { sendView(from); }, 400); // the app sets the title just after the address changes
   }
 
-  // Browser fingerprint: a short code worked out from device settings (screen, language, graphics, a few more).
-  // Computed when the page is idle and sent only while cookies are on; a visitor who turns cookies off, or whose browser
-  // sends the Global Privacy Control signal, is never fingerprinted. The server drops it after 90 days.
   var imul = Math.imul || function (a, b) { var ah = (a >>> 16) & 0xffff, al = a & 0xffff, bh = (b >>> 16) & 0xffff, bl = b & 0xffff; return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0) | 0); };
   function fingerprint() {
     var n = navigator, parts = [n.userAgent, n.language, (n.languages || []).join(","), n.platform, screen.width + "x" + screen.height + "x" + screen.colorDepth,
@@ -221,7 +184,6 @@
   function sendPrint() { try { if (choice === "1") send("fp", { f: fingerprint() }); } catch (e) {} }
   (window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 4000 }); } : function (f) { setTimeout(f, 2000); })(sendPrint);
 
-  // the panel behind the footer link: cookies are on until the visitor turns them off
   var box = document.getElementById("ck");
   if (box) {
     var more = box.querySelector(".ck-more"), detail = box.querySelector(".ck-d"), opener = document.querySelector("[data-ck-open]");
@@ -258,8 +220,58 @@
     document.addEventListener("click", function (e) { if (!box.hidden && !box.contains(e.target) && !(opener && opener.contains(e.target))) box.hidden = true; });
   }
 
-  // sections that came into view, once each. A section counts when it crosses the middle band of the
-  // screen, so a section taller than the phone (the apps grid, the payments) is still seen.
+  // Where the time goes: the section in the middle of the screen, in seconds of real attention (a hidden tab and half a minute without a move
+  // do not count), and the way through the page in the order it was read.
+  var dwell = {}, way = [], spotNow = "", spotAt = 0, lastSpot = "", backs = 0;
+  function closeSpot() {
+    var stay = active - spotAt;
+    if (!spotNow || stay <= 0) return;
+    dwell[spotNow] = (dwell[spotNow] || 0) + stay;
+    var last = way[way.length - 1];
+    if (last && last[0] === spotNow) last[1] += stay; else if (stay >= 1000 && way.length < 30) way.push([spotNow, stay]);
+    spotAt = active;
+  }
+  function spot() {
+    var els = document.querySelectorAll("[data-sec]"), mid = innerHeight / 2, id = "";
+    for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { id = els[i].getAttribute("data-sec"); break; } }
+    if (id === spotNow) return;
+    count(); closeSpot(); spotNow = id; spotAt = active; if (id) lastSpot = id;
+  }
+  var secs = function (ms) { return Math.round(ms / 1000); };
+
+  // Buttons that stood in sight for a second: a button nobody presses and a button nobody saw are two different troubles.
+  var shown = {};
+  if ("IntersectionObserver" in window) {
+    var inSight = [], bo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var el = e.target, on = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height > innerHeight * 0.45), at = -1;
+        for (var i = 0; i < inSight.length; i++) if (inSight[i][0] === el) at = i;
+        if (on && at < 0) inSight.push([el, setTimeout(function () { if (!document.hidden) { shown[el.getAttribute("data-sv")] = 1; bo.unobserve(el); } }, 1000)]);
+        if (!on && at > -1) { clearTimeout(inSight[at][1]); inSight.splice(at, 1); }
+      });
+    }, { threshold: [0, 0.3, 0.6, 1] });
+    var buttons = function () { document.querySelectorAll("[data-sv]").forEach(function (el) { bo.observe(el); }); };
+    if (document.readyState !== "loading") buttons(); else document.addEventListener("DOMContentLoaded", buttons);
+  }
+
+  // The form, field by field: seconds in it, left filled or empty, and the field they stopped at. What is typed is never read out or sent.
+  // Only a real hand counts: a script that fills a form in does not make trusted events.
+  var stop = "", fields = {}, inField = null;
+  var field = function (el) { var f = el && el.name && /^(text|email|tel|textarea|select-one)$/.test(el.type || "") && el.form; return f && f.getAttribute("data-sv-form") ? el.name.slice(0, 10) : ""; };
+  document.addEventListener("focusin", function (e) { var k = field(e.target); if (k) { count(); inField = { k: k, at: active, on: send.quiet ? 0 : 1 }; } }, true);
+  document.addEventListener("input", function (e) {
+    var k = field(e.target); if (!k || !e.isTrusted) return;
+    if (inField) inField.on = 1;
+    if (e.target.form.getAttribute("data-sv-form") === "brief") stop = k;
+  }, true);
+  document.addEventListener("focusout", function (e) {
+    var k = field(e.target), f = inField; inField = null;
+    if (!k || !f || f.k !== k || !f.on || !hand) return; // the page put the cursor there by itself, or a script did
+    count(); var s = secs(active - f.at); if (!e.target.value && s < 1) return; // only passed through
+    if ((fields[k] = (fields[k] || 0) + 1) > 3) return;
+    send("form", { id: (e.target.value ? "ok:" : "no:") + k + ":" + s });
+  }, true);
+
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -270,7 +282,6 @@
     var watch = function () { document.querySelectorAll("[data-sec]").forEach(function (el) { io.observe(el); }); };
     if (document.readyState !== "loading") watch(); else document.addEventListener("DOMContentLoaded", watch);
   } else {
-    // no IntersectionObserver: look on scroll, twice a second at most
     var last = 0;
     var look = function () {
       var els = document.querySelectorAll("[data-sec]"), mid = innerHeight / 2;
@@ -283,15 +294,22 @@
     setTimeout(look, 600);
   }
 
-  // the address is copied instead of clicked: still a lead worth knowing about
   document.addEventListener("copy", function () {
     try { if (/@/.test(String(getSelection()))) send("click", { id: "mail:copy" }); } catch (e) {}
   });
 
-  // clicks on marked buttons, mail links and links to other sites
+  var dead = {};
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest && ev.target.closest("[data-sv],a[href]");
-    if (!el) return;
+    if (!el) {
+      // a press on something that looks as if it opened, and does not
+      var t = ev.target, box = t.closest && t.closest("[data-sec]"), tag = (t.tagName || "").toLowerCase();
+      if (!ev.isTrusted || !box || !/^(img|picture|svg|path|b|h[1-4]|figure|i)$/.test(tag) || t.closest("button,label,input,select,textarea,summary,[role=button]")) return;
+      try { if (String(getSelection())) return; } catch (e) {}
+      var id = "dead:" + box.getAttribute("data-sec") + ":" + (/^(svg|path|picture|figure)$/.test(tag) ? "img" : tag);
+      if (!dead[id]) { dead[id] = 1; send("click", { id: id }); }
+      return;
+    }
     if (el.hasAttribute("data-sv")) { send("click", { id: el.getAttribute("data-sv").slice(0, 60) }); return; }
     var href = el.getAttribute("href") || "";
     if (/^mailto:|^tel:/i.test(href)) { send("click", { id: href.split(":")[0].toLowerCase() }); return; }
@@ -301,8 +319,6 @@
     } catch (e) {}
   }, true);
 
-  // rage taps: three taps or clicks in one spot within a second and a half, on something that did nothing.
-  // Usually a button that looks alive and is not, or a page that is too slow; sent once per page.
   var taps = [], raged = false;
   document.addEventListener(window.PointerEvent ? "pointerdown" : "click", function (e) {
     var t = Date.now(); taps.push({ t: t, x: e.clientX, y: e.clientY });
@@ -314,12 +330,9 @@
     }
   }, true);
 
-  // script errors: a short message, a few per page (the server keeps three)
   addEventListener("error", function (e) { send("err", { m: ((e && e.message) || "error") + (e && e.filename ? " @" + String(e.filename).split("/").pop() + ":" + e.lineno : "") }); });
   addEventListener("unhandledrejection", function (e) { send("err", { m: "promise: " + String((e && e.reason && e.reason.message) || (e && e.reason) || "").slice(0, 80) }); });
 
-  // How far down the page. An article can live in a layer with a scroll of its own, so the thing measured is what scrolls under
-  // the middle of the screen. Small scrolling boxes, picture rows and menus say nothing about the page.
   function tall(el) { return el.scrollHeight - el.clientHeight > 40 && el.clientHeight > innerHeight * 0.6; }
   function scroller() {
     var el = null; try { el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); } catch (e) {}
@@ -338,11 +351,8 @@
     if (d > depth) depth = d;
   }
   var tick = 0;
-  addEventListener("scroll", function (ev) { var t = ev && ev.target; if (!tick) { tick = 1; raf(function () { tick = 0; measure(t); }); } }, { passive: true, capture: true });
+  addEventListener("scroll", function (ev) { var t = ev && ev.target; if (!tick) { tick = 1; raf(function () { tick = 0; measure(t); spot(); }); } }, { passive: true, capture: true });
 
-  // Time in front: counts while the page is in front and the visitor is doing something. 30 seconds after the last touch,
-  // scroll, key or move it stops, so a tab left open on a desk does not count as an hour of reading. Added up every few
-  // seconds, so a pause in the middle is left out too.
   function count() {
     if (!since) return;
     var now = Date.now(), end = Math.min(now, lastAct + 30000);
@@ -362,19 +372,21 @@
   var sentMs = 0;
   function report() {
     sentMs = active;
-    send("leave", { ms: Math.round(active), sc: depth, act: hand, lt: loadTime(), lcp: lcp, cls: Math.round(cls * 1000), inp: Math.round(inp) });
+    closeSpot();
+    var dw = [], k; for (k in dwell) if (secs(dwell[k])) dw.push(k + ":" + secs(dwell[k]));
+    var see = []; for (k in shown) see.push(k);
+    send("leave", { dw: dw.join(","), way: way.map(function (x) { return x[0] + ":" + secs(x[1]); }).join(","), at: spotNow || lastSpot, see: see.slice(0, 40).join(","), stop: stop, back: backs,
+      ms: Math.round(active), sc: depth, act: hand, lt: loadTime(), lcp: lcp, cls: Math.round(cls * 1000), inp: Math.round(inp) });
   }
   function leave(known) { count(); since = 0; if (!known) measure(); report(); }
-  // A phone may close the page without a word (Instagram's browser does), so the time also goes out on the way:
-  // at 5, 15 and 30 seconds, then once a minute. The server keeps the largest number.
   setInterval(function () {
     if (!since || isPreview() || !lastKey) return;
-    count();
+    count(); spot();
     var next = sentMs < 5000 ? 5000 : sentMs < 15000 ? 15000 : sentMs < 30000 ? 30000 : sentMs + 60000;
     if (active >= next && n < 150) { measure(); report(); }
   }, 2500);
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) leave(); else { since = Date.now(); lastAct = since; }
+    if (document.hidden) leave(); else { since = Date.now(); lastAct = since; if (active) backs++; }
   });
   addEventListener("pagehide", function () { if (since) leave(); });
 
@@ -385,7 +397,7 @@
     });
     addEventListener("popstate", function () { try { enter(); } catch (e) {} });
   }
-  // a page the browser opened ahead of the click is not a visit until it is shown
+  spot();
   if (document.prerendering) document.addEventListener("prerenderingchange", function () { since = Date.now(); lastAct = since; enter(); }, { once: true });
   else enter();
 })();
