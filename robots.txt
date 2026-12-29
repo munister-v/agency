@@ -2,13 +2,20 @@
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
+# AI search and answers: the site is open
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
-User-agent: ClaudeBot
 User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: PerplexityBot
+User-agent: Perplexity-User
+Disallow: /meridian/
+Disallow: /z
+Allow: /
+
+# Collecting texts to train models: closed
+User-agent: GPTBot
+User-agent: ClaudeBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
